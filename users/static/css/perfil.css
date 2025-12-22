@@ -62,21 +62,22 @@
 .edit-perfil{
     display: flex;
     position: absolute;
-    margin-left: 31.3rem;
-    margin-top: 14rem;
     background: linear-gradient(50deg, rgba(138, 48, 255, 0.521), rgba(150, 70, 255, 1));
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    width: 7rem;
-    height: 3rem;
+    width: 9rem;
+    height: 2.8rem;
+    right: 2rem;
+    margin-top: 14rem;
 }
+
 .edit-perfil a{
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
     width: 100%;
     height: 100%;
@@ -128,8 +129,6 @@
     cursor: pointer;
 }
 
-
-
 .btn-seguindo::before{
     content: attr(data-text);
 }
@@ -155,22 +154,32 @@
 }
 
 .bio{
+    position: relative;
     margin-left: 27px;
     margin-top: 5px;
     font-size: 20px ;
-    width: 92.5%;
-    height: 7.6rem;
+    width: 90%;
+    height: 23%;
 }
 
 .bio p{
     color: #fff;
     overflow-wrap: break-word;
 }
-
+.data-criacao-perfil{
+    width: 15rem;
+    margin-left: 27px;
+    margin-top: 5px;
+}
+.data-criacao-perfil p{
+    color: #888;
+    font-weight: 600;
+    font-size: 20px;
+}
 .follows{
     display: flex;
     margin-left: 27px;
-    margin-top: 20px;
+    margin-top: 25px;
     font-size: 20px ;
     gap:25px;
 }

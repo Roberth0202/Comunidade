@@ -12,6 +12,7 @@ from .services import RegisterUser
 from .forms import EditUserForm, SolicitacaoRedefinicaoSenhaForm, RedefinicaoSenhaForm
 from django.views.decorators.http import require_POST
 from django.db.models import Count, Exists, OuterRef
+from asgiref.sync import sync_to_async
 
 # ------------------------------------------- PAGINA DE LOGIN ----------------------------------------
 def login(request):
@@ -152,7 +153,7 @@ def profile(request, username):
     
     is_owner = user_logado == perfil_user
     
-    # As contagens já vieram na query (não precisamos de get_follow_counts)
+    # As contagens já vieram na query
     profile_follow_data = {
         'seguindo': perfil_user.following_count,
         'seguidores': perfil_user.follows_count,
@@ -189,6 +190,34 @@ def edit_profile(request):
     }
     return render(request, 'edit_user.html', context)
 
+#--------------------------------------------- PAGINA DE SEGUIDORES ----------------------------------------
+@login_required(login_url='login')
+def list_following(request, username):
+    try:
+        user = CustomUser.objects.get(username=username)
+        
+        seguindo = Follow.objects.filter(seguidores=user).select_related('seguindo')
+
+    context = {
+        'user': user,
+        'seguindo': seguindo,
+    }
+    
+    return render(request, 'list_following.html', context)
+
+@login_required(login_url='login')
+def list_followers(request, username):
+    try:
+        user = CustomUser.objects.get(username=username)
+        
+        seguidores = Follow.objects.filter(seguindo=user).select_related('seguidores')
+    
+    context = {
+        'user': user,
+        'seguidores': seguidores,
+    }
+    
+    return render(request, 'list_followers.html', context)
 # ----------------------------------------------- verificaçao de email  ----------------------------------------
 def verify_email(request, token):
         # Tenta obter o token de verificação do banco de dados

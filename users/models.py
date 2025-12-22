@@ -25,7 +25,6 @@ class CustomUser(AbstractUser):
     avatar = CloudinaryField('avatar', folder='avatars', blank=True)
     capa = CloudinaryField('capa', folder='capas', blank=True, null=True)
     data_nascimento = models.DateField(null=False, blank=False, verbose_name='Data de Nascimento')
-    data_criacao = models.DateTimeField(auto_now_add=True, verbose_name='Data de Criação')
     e_verificado = models.BooleanField(default=False, verbose_name='Email Verificado')
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'data_nascimento']
@@ -33,12 +32,12 @@ class CustomUser(AbstractUser):
     # last_name, date_joined, is_active, is_staff, is_superuser, last_login)
     
     def __str__(self):
-        return f'{self.username} - {self.data_criacao.strftime("%d/%m/%Y")}'
+        return self.username    
 
     class Meta:
         verbose_name = 'Usuário'
         verbose_name_plural = 'Usuários'
-        ordering = ['-data_criacao']
+        ordering = ['-date_joined']
 
 
 class EmailVerificationToken(models.Model):
@@ -64,7 +63,7 @@ class EmailVerificationToken(models.Model):
         ordering = ['-created_at']
         
 class Follow(models.Model):
-    seguidor = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='seguidor')
+    seguidores = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='seguidores')
     seguindo = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='seguindo')
     created_at = models.DateTimeField(auto_now_add=True)
     

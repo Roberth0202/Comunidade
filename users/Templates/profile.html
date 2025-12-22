@@ -10,18 +10,18 @@
         <!--capa do perfil -->
         <div class="capa-perfil">
             {% if user.capa %}
-                {% cloudinary user.capa crop='thumb' quality='auto' fetch_format='auto' %}
+            {% cloudinary user.capa crop='thumb' quality='auto' fetch_format='auto' %}
             {% else %}
-                <div class="default-capa"></div>
+            <div class="default-capa"></div>
             {% endif %}
         </div>
 
         <!-- Imagem de perfil -->
         <div class="foto-de-perfil">
             {% if user.avatar %}
-                {% cloudinary user.avatar crop="thumb" gravity="face" radius="max" quality='auto' fetch_format='auto' %}
+            {% cloudinary user.avatar crop="thumb" gravity="face" radius="max" quality='auto' fetch_format='auto' %}
             {% else %}
-                <img src="{% static 'img/default-avatar.svg' %}" alt="Foto do perfil">
+            <img src="{% static 'img/default-avatar.svg' %}" alt="Foto do perfil">
             {% endif %}
         </div>
 
@@ -40,6 +40,11 @@
             <p>{{ user.bio }}</p>
         </div>
 
+        <!--data de criacao do perfil-->
+        <div class="data-criacao-perfil">
+            <p>Entrou em {{ user.date_joined|date:"F \d\e Y" }}</p>
+        </div>
+
         <!-- Contador de seguidores e seguindo -->
         <div class="follows">
             <span><strong>{{ num_seguindo }}</strong> seguindo</span>
@@ -52,18 +57,19 @@
         <!--capa do perfil -->
         <div class="capa-perfil">
             {% if perfil_user.capa %}
-                {% cloudinary perfil_user.capa crop='thumb' quality='auto' fetch_format='auto' %}
+            {% cloudinary perfil_user.capa crop='thumb' quality='auto' fetch_format='auto' %}
             {% else %}
-                <div class="default-capa"></div>
+            <div class="default-capa"></div>
             {% endif %}
         </div>
 
         <!-- Imagem de perfil -->
         <div class="foto-de-perfil">
             {% if perfil_user.avatar %}
-                {% cloudinary perfil_user.avatar crop="thumb" gravity="face" radius="max" quality='auto' fetch_format='auto'%}
+            {% cloudinary perfil_user.avatar crop="thumb" gravity="face" radius="max" quality='auto'
+            fetch_format='auto'%}
             {% else %}
-                <img class="foto" src="{% static 'img/default-avatar.svg' %}" alt="Foto do perfil">
+            <img class="foto" src="{% static 'img/default-avatar.svg' %}" alt="Foto do perfil">
             {% endif %}
         </div>
 
@@ -91,6 +97,11 @@
         <!--Bio do usario-->
         <div class="bio">
             <p>{{ perfil_user.bio }}</p>
+        </div>
+
+        <!--data de criacao do perfil-->
+        <div>
+            <a href="">{{ perfil_user.date_joined|date:"F Y" }}</a>
         </div>
 
         <!-- Contador de seguidores e seguindo -->
