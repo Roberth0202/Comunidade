@@ -1,3 +1,642 @@
-body {
-    background-color: #1d0061;
+/* =============================================
+   FEED STYLES — Comuna Social
+   Design: Dark mode + Purple accent
+   ============================================= */
+
+/* Feed Container */
+.feed-container {
+    margin-left: 385px;
+    width: 46%;
+    padding-top: 20px;
+    padding-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* =============================================
+   MENSAGENS (Toast/Alerts)
+   ============================================= */
+
+.feed-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feed-alert {
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: slideDown 0.35s ease-out;
+}
+
+.alert-success-post {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+}
+
+.alert-danger-post {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+}
+
+/* =============================================
+   CRIAR POST — Card
+   ============================================= */
+
+.create-post-card {
+    background: rgba(12, 10, 18, 0.85);
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(12px);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.create-post-card:focus-within {
+    border-color: rgba(150, 70, 255, 0.45);
+    box-shadow: 0 0 30px rgba(150, 70, 255, 0.1);
+}
+
+.create-post-form {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Topo: Avatar + Textarea */
+.create-post-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.create-post-avatar {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.create-post-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.create-post-top textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f0edf5;
+    font-size: 16px;
+    font-family: inherit;
+    resize: none;
+    min-height: 45px;
+    max-height: 200px;
+    line-height: 1.55;
+    padding-top: 10px;
+}
+
+.create-post-top textarea::placeholder {
+    color: rgba(180, 170, 200, 0.45);
+}
+
+/* Preview de imagem */
+.create-post-preview {
+    position: relative;
+    margin-top: 14px;
+    border-radius: 14px;
+    overflow: hidden;
+    display: none;
+}
+
+.create-post-preview img {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(150, 70, 255, 0.2);
+}
+
+.preview-remove-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+    line-height: 1;
+}
+
+.preview-remove-btn:hover {
+    background: rgba(239, 68, 68, 0.85);
+}
+
+/* Input de link externo */
+.create-post-link-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(150, 70, 255, 0.06);
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 12px;
+    animation: fadeInUp 0.25s ease-out;
+}
+
+.create-post-link-input svg {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    color: rgba(150, 70, 255, 0.6);
+}
+
+.create-post-link-input input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f0edf5;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.create-post-link-input input::placeholder {
+    color: rgba(180, 170, 200, 0.4);
+}
+
+.create-post-link-input .preview-remove-btn {
+    position: static;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    font-size: 13px;
+}
+
+/* Anula autofill branco do browser */
+.create-post-link-input input:-webkit-autofill,
+.create-post-link-input input:-webkit-autofill:hover,
+.create-post-link-input input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f0edf5;
+    -webkit-box-shadow: 0 0 0px 1000px rgba(150, 70, 255, 0.06) inset;
+    border: none;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Base: Ícones de anexo + Botão Publicar */
+.create-post-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(150, 70, 255, 0.1);
+}
+
+.create-post-attachments {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.create-post-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.create-post-action:hover {
+    background: rgba(150, 70, 255, 0.15);
+}
+
+.create-post-action svg {
+    width: 22px;
+    height: 22px;
+    color: rgba(180, 170, 200, 0.55);
+    transition: color 0.2s ease;
+}
+
+.create-post-action:hover svg {
+    color: rgba(150, 70, 255, 0.9);
+}
+
+/* Label que esconde o input file */
+.create-post-action input[type="file"] {
+    display: none;
+}
+
+.btn-publicar {
+    padding: 10px 26px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, rgba(138, 48, 255, 0.9), rgba(150, 70, 255, 1));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+}
+
+.btn-publicar:hover {
+    background: linear-gradient(135deg, rgba(138, 48, 255, 1), rgba(170, 100, 255, 1));
+    box-shadow: 0 4px 22px rgba(150, 70, 255, 0.45);
+    transform: translateY(-1px);
+}
+
+.btn-publicar:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(150, 70, 255, 0.3);
+}
+
+/* =============================================
+   POST CARD
+   ============================================= */
+
+.post-card {
+    background: rgba(12, 10, 18, 0.85);
+    border: 1px solid rgba(150, 70, 255, 0.15);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(12px);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.4s ease-out both;
+}
+
+.post-card:hover {
+    border-color: rgba(150, 70, 255, 0.3);
+    box-shadow: 0 0 30px rgba(150, 70, 255, 0.07);
+}
+
+/* Animação escalonada nos primeiros posts */
+.post-card:nth-child(2) {
+    animation-delay: 0.06s;
+}
+
+.post-card:nth-child(3) {
+    animation-delay: 0.12s;
+}
+
+.post-card:nth-child(4) {
+    animation-delay: 0.18s;
+}
+
+.post-card:nth-child(5) {
+    animation-delay: 0.24s;
+}
+
+.post-card:nth-child(6) {
+    animation-delay: 0.30s;
+}
+
+/* --- Post Header --- */
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.post-avatar-link {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    border-radius: 50%;
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+    display: block;
+}
+
+.post-avatar-link:hover {
+    transform: scale(1.06);
+}
+
+.post-avatar-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.post-user-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.post-display-name {
+    color: #f0edf5;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.post-display-name:hover {
+    text-decoration: underline;
+}
+
+.post-meta {
+    color: rgba(180, 170, 200, 0.55);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+/* Botão "..." (menu do post) */
+.post-menu-btn {
+    background: transparent;
+    border: none;
+    color: rgba(180, 170, 200, 0.45);
+    cursor: pointer;
+    padding: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    width: 34px;
+    height: 34px;
+}
+
+.post-menu-btn:hover {
+    background: rgba(150, 70, 255, 0.15);
+    color: #f0edf5;
+}
+
+.post-menu-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* --- Post Body --- */
+.post-text {
+    color: #e8e4ef;
+    font-size: 15px;
+    line-height: 1.65;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    margin-bottom: 14px;
+}
+
+.post-media {
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: center;   
+}
+
+.post-media img {
+    width: 100%;
+    max-height: 600px;
+    object-fit: contain;
+    border-radius: 15px;
+    display: block;
+    transition: transform 0.35s ease;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+
+
+.post-media:hover img {
+    transform: scale(1.015);
+}
+
+.post-media video {
+    width: 100%;
+    max-height: 500px;
+    border-radius: 14px;
+    display: block;
+    outline: none;
+}
+
+/* --- Post Link Externo --- */
+.post-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    background: rgba(150, 70, 255, 0.06);
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.post-link:hover {
+    background: rgba(150, 70, 255, 0.12);
+    border-color: rgba(150, 70, 255, 0.35);
+}
+.post-link svg {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    color: rgba(150, 70, 255, 0.7);
+}
+.post-link span {
+    color: rgba(150, 70, 255, 0.85);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- Post Footer (Ações) --- */
+.post-footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(150, 70, 255, 0.08);
+}
+
+.post-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: none;
+    color: rgba(180, 170, 200, 0.5);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.post-action svg {
+    width: 20px;
+    height: 20px;
+    transition: all 0.2s ease;
+}
+
+.post-action span {
+    font-weight: 500;
+    min-width: 14px;
+}
+
+/* Hover: Curtir — rosa */
+.like-btn:hover {
+    color: #f43f5e;
+    background: rgba(244, 63, 94, 0.1);
+}
+
+.like-btn:hover svg {
+    color: #f43f5e;
+}
+
+/* Estado Curtido permanentemente */
+.like-btn.liked {
+    color: #f43f5e;
+}
+
+.like-btn.liked svg {
+    fill: #f43f5e;
+    stroke: #f43f5e;
+}
+
+/* Hover: Comentar — roxo */
+.comment-btn:hover {
+    color: #a78bfa;
+    background: rgba(139, 92, 246, 0.1);
+}
+
+.comment-btn:hover svg {
+    color: #a78bfa;
+}
+
+/* Hover: Compartilhar — verde */
+.share-btn:hover {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.share-btn:hover svg {
+    color: #34d399;
+}
+
+/* Hover: Salvar — dourado */
+.bookmark-btn {
+    margin-left: auto;
+}
+
+.bookmark-btn:hover {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.bookmark-btn:hover svg {
+    color: #fbbf24;
+}
+
+/* Estado salvo — dourado preenchido */
+.bookmark-btn.saved {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.15);
+}
+
+.bookmark-btn.saved svg {
+    fill: #fbbf24;
+    stroke: #fbbf24;
+}
+
+/* =============================================
+   ESTADO VAZIO
+   ============================================= */
+
+.feed-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 30px;
+    text-align: center;
+    background: rgba(12, 10, 18, 0.5);
+    border: 1px dashed rgba(150, 70, 255, 0.2);
+    border-radius: 20px;
+}
+
+.feed-empty-icon {
+    width: 64px;
+    height: 64px;
+    color: rgba(150, 70, 255, 0.35);
+    margin-bottom: 22px;
+}
+
+.feed-empty-state h3 {
+    color: #f0edf5;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.feed-empty-state p {
+    color: rgba(180, 170, 200, 0.55);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* =============================================
+   ANIMAÇÕES
+   ============================================= */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

@@ -1,0 +1,55 @@
+{% extends "feed_base.html" %}
+{% load static %}
+{% load cloudinary %}
+
+{% block content %}
+
+<div class="container-followers">
+    <div class="follow-tabs">
+        <!-- direcionamentos de seguidores e seguindo -->
+        <a href="{% url 'seguidores' perfil_user.username %}" class="tab">
+            Seguidores <span class="badge">{{ perfil_user.seguindo.count }}</span>
+        </a>
+        <a href="{% url 'seguindo' perfil_user.username %}" class="tab active">
+            Seguindo <span class="badge">{{ perfil_user.seguidores.count }}</span>
+        </a>
+    </div>
+</div>
+
+<div class="container-users">
+    <div class="users-list">
+        {% if not seguindo %}
+        <p>Você não está seguindo ninguém.</p>
+        {% endif %}
+        {% for usuario in seguindo %}
+        <div class="user-follow">
+            <a href="{% url 'perfil' usuario.username %}" class="user-info-link">
+                {% if usuario.avatar %}
+                <img src="{{ usuario.avatar.url }}" alt="{{ usuario.username }}">
+                {% else %}
+                <img src="{% static 'img/default-avatar.svg' %}" alt="Foto do perfil">
+                {% endif %}
+                <div class="user-info">
+                    <p class="info-username">{{ usuario.username }}</p>
+                    <p class="info-bio">{{ usuario.bio }}</p>
+                </div>
+            </a>
+
+            {% if request.user != usuario %}
+            <div class="seguir-usuario-list">
+                {% if usuario.is_following %}
+                <form method="POST" action="{% url 'deixar_de_seguir' usuario.pk %}">
+                    {% csrf_token %}
+                    <button class="btn-list-seguindo" data-text="Seguindo" data-text-hover="Deixar de Seguir"
+                        type="submit">Seguindo</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

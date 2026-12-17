@@ -1,5 +1,741 @@
 {% extends 'feed_base.html' %}
 {% load static %}
+{% load cloudinary %}
+
 {% block content %}
+
+<div class="feed-container">
+
+    <!-- Mensagens do Django (sucesso/erro ao criar post) -->
+    {% if messages %}
+    <div class="feed-messages">
+        {% for message in messages %}
+        <div class="feed-alert {{ message.extra_tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ==========================================>
+        CRIAR POST
+    ========================================== -->
+    <div class="create-post-card">
+        <form method="POST" enctype="multipart/form-data" class="create-post-form" action="{% url 'home' %}">
+            {% csrf_token %}
+
+            <div class="create-post-top">
+                <div class="create-post-avatar">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Seu avatar">
+                    {% else %}
+                    <img src="{% static 'img/default-avatar.svg' %}" alt="Seu avatar">
+                    {% endif %}
+                </div>
+                <textarea name="content" placeholder="O que está acontecendo?" maxlength="280" rows="1"
+                    id="post-textarea"></textarea>
+            </div>
+
+            <!-- Preview de imagem (oculto por padrão) -->
+            <div class="create-post-preview" id="image-preview-container">
+                <img id="image-preview" src="" alt="Preview">
+                <button type="button" class="preview-remove-btn" onclick="removePreview()"
+                    aria-label="Remover imagem">✕</button>
+            </div>
+
+            <!-- Input de link externo (oculto por padrão) -->
+            <div class="create-post-link-input" id="link-input-container" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <input type="url" name="link" placeholder="Cole o link aqui (ex: https://youtube.com/...)"
+                    id="post-link-input" autocomplete="off">
+                <button type="button" class="preview-remove-btn" onclick="removeLinkInput()"
+                    aria-label="Remover link">✕</button>
+            </div>
+
+            <div class="create-post-bottom">
+                <div class="create-post-attachments">
+                    <!-- Imagem -->
+                    <label class="create-post-action" title="Adicionar imagem">
+                        <input type="file" name="image" accept="image/*" id="post-image-input">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                    </label>
+
+                    <!-- Emoji (decorativo) -->
+                    <button type="button" class="create-post-action" title="Emoji">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                            <line x1="9" y1="9" x2="9.01" y2="9" />
+                            <line x1="15" y1="9" x2="15.01" y2="9" />
+                        </svg>
+                    </button>
+
+                    <!-- Link externo -->
+                    <button type="button" class="create-post-action" title="Adicionar link" onclick="toggleLinkInput()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                    </button>
+
+                    <!-- Agenda (decorativo) -->
+                    <button type="button" class="create-post-action" title="Agendar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-publicar">Publicar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ==========================================
+                    LISTA DE POSTS
+    ========================================== -->
+    {% for post in posts %}
+    <article class="post-card" data-post-url="{% url 'post_detail' post.author.username post.id %}">
+
+        <!-- Header: Avatar + Nome + Menu -->
+        <div class="post-header">
+            <a href="{% url 'perfil' post.author.username %}" class="post-avatar-link">
+                {% if post.author.avatar %}
+                <img src="{{ post.author.avatar.url }}" alt="{{ post.author.username }}">
+                {% else %}
+                <img src="{% static 'img/default-avatar.svg' %}" alt="{{ post.author.username }}">
+                {% endif %}
+            </a>
+
+            <div class="post-user-info">
+                <a href="{% url 'perfil' post.author.username %}" class="post-display-name">
+                    {% if post.author.display_name and post.author.display_name != 'None' %}
+                    {{ post.author.display_name }}
+                    {% else %}
+                    {{ post.author.username }}
+                    {% endif %}
+                </a>
+                <span class="post-meta">@{{ post.author.username }} · {{ post.created_at|timesince }}</span>
+            </div>
+
+            <div class="post-menu-wrapper">
+                <button class="post-menu-btn" aria-label="Menu do post" onclick="togglePostMenu(this)">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="5" cy="12" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="19" cy="12" r="2" />
+                    </svg>
+                </button>
+                <div class="post-menu-dropdown" id="post-menu-{{ post.id }}">
+                    {% if post.author == user %}
+                    <button class="post-menu-item delete-post-btn" data-post-id="{{ post.id }}" onclick="handleDeletePost(this)" aria-label="Deletar post">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                        </svg>
+                        <span>Deletar</span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Body: Texto + Mídia (clicável para abrir post_detail) -->
+        <a href="{% url 'post_detail' post.author.username post.id %}" class="post-body-link" aria-label="Abrir post">
+            <div class="post-body">
+                {% if post.content %}
+                <p class="post-text">{{ post.content }}</p>
+                {% endif %}
+
+                {% if post.image %}
+                <div class="post-media">
+                    <img src="{{ post.image.url }}" alt="Imagem do post" loading="lazy">
+                </div>
+                {% endif %}
+
+                {% if post.video %}
+                <div class="post-media">
+                    <video controls preload="metadata">
+                        <source src="{{ post.video.url }}" type="video/mp4">
+                        Seu navegador não suporta vídeo.
+                    </video>
+                </div>
+                {% endif %}
+
+                {% if post.external_link %}
+            <div class="post-link-inline" data-external-url="{{ post.external_link }}" onclick="event.stopPropagation();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>{{ post.external_link }}</span>
+            </div>
+            {% endif %}
+            </div>
+        </a>
+
+        <!-- Footer: Ações (Like, Comentar, Compartilhar, Salvar) -->
+        <div class="post-footer">
+            {% csrf_token %}
+            <button class="post-action like-btn{% if post.id in liked_post_ids %} liked{% endif %}" 
+                    data-post-id="{{ post.id }}" 
+                    onclick="handleLike(this); event.stopPropagation();" 
+                    aria-label="Curtir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <span class="likes-count">{{ post.likes_count }}</span>
+            </button>
+
+            <a href="{% url 'post_detail' post.author.username post.id %}" class="post-action comment-btn"
+                aria-label="Comentar" onclick="event.stopPropagation();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span class="comments-count">{{ post.comments_count }}</span>
+            </a>
+
+            <button class="post-action share-btn" aria-label="Compartilhar" onclick="event.stopPropagation();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <polyline points="7 23 3 19 7 15" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+                <span>{{ post.shares_count }}</span>
+            </button>
+
+            <button class="post-action bookmark-btn{% if post.id in bookmarked_post_ids %} saved{% endif %}" 
+                    data-post-id="{{ post.id }}" 
+                    onclick="handleBookmark(this); event.stopPropagation();" 
+                    aria-label="Salvar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+            </button>
+        </div>
+
+    </article>
+    {% empty %}
+
+    <!-- Estado vazio: nenhum post -->
+    <div class="feed-empty-state">
+        <svg class="feed-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <h3>Seu feed está vazio</h3>
+        <p>Siga pessoas para ver seus posts aqui!</p>
+    </div>
+
+    {% endfor %}
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="delete-modal-overlay" id="delete-modal" style="display: none;">
+    <div class="delete-modal">
+        <div class="delete-modal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+        </div>
+        <h3>Deletar post?</h3>
+        <p>Essa ação é permanente e não pode ser desfeita.</p>
+        <div class="delete-modal-actions">
+            <button class="delete-modal-btn cancel" id="delete-cancel" onclick="closeDeleteModal()">Cancelar</button>
+            <button class="delete-modal-btn confirm" id="delete-confirm">Deletar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos do menu dropdown e modal -->
+<style>
+    .post-menu-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    .post-menu-dropdown {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin-top: 6px;
+        background: rgba(22, 16, 38, 0.95);
+        border: 1px solid rgba(150, 70, 255, 0.2);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        min-width: 160px;
+        z-index: 100;
+        overflow: hidden;
+        animation: menuSlideIn 0.18s ease-out;
+    }
+
+    .post-menu-dropdown.show {
+        display: block;
+    }
+
+    @keyframes menuSlideIn {
+        from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .post-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 11px 16px;
+        background: transparent;
+        border: none;
+        color: #e8e4ef;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.15s ease;
+    }
+
+    .post-menu-item:hover {
+        background: rgba(150, 70, 255, 0.1);
+    }
+
+    .post-menu-item.delete-post-btn {
+        color: #f43f5e;
+    }
+
+    .post-menu-item.delete-post-btn:hover {
+        background: rgba(244, 63, 94, 0.1);
+    }
+
+    .post-menu-item svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    /* Modal de confirmação de exclusão */
+    .delete-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: overlayFadeIn 0.2s ease-out;
+    }
+
+    @keyframes overlayFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .delete-modal {
+        background: rgba(22, 16, 38, 0.95);
+        border: 1px solid rgba(150, 70, 255, 0.2);
+        border-radius: 18px;
+        padding: 32px;
+        width: 90%;
+        max-width: 380px;
+        text-align: center;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        animation: modalScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalScaleIn {
+        from { opacity: 0; transform: scale(0.9) translateY(10px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .delete-modal-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(244, 63, 94, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+    }
+
+    .delete-modal-icon svg {
+        width: 28px;
+        height: 28px;
+        color: #f43f5e;
+    }
+
+    .delete-modal h3 {
+        color: #f0edf5;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 8px;
+    }
+
+    .delete-modal p {
+        color: rgba(180, 170, 200, 0.65);
+        font-size: 14px;
+        margin: 0 0 24px;
+        line-height: 1.5;
+    }
+
+    .delete-modal-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .delete-modal-btn {
+        flex: 1;
+        padding: 11px 0;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+    .delete-modal-btn.cancel {
+        background: rgba(150, 70, 255, 0.1);
+        color: #e8e4ef;
+        border: 1px solid rgba(150, 70, 255, 0.15);
+    }
+
+    .delete-modal-btn.cancel:hover {
+        background: rgba(150, 70, 255, 0.18);
+    }
+
+    .delete-modal-btn.confirm {
+        background: #f43f5e;
+        color: #fff;
+    }
+
+    .delete-modal-btn.confirm:hover {
+        background: #e11d48;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+    }
+
+    /* Post body link - torna o conteúdo do post clicável */
+    .post-body-link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        border-radius: 0 0 12px 12px;
+        transition: background 0.15s ease;
+    }
+
+    .post-body-link:hover {
+        background: rgba(150, 70, 255, 0.04);
+    }
+
+    .post-body-link:focus-visible {
+        outline: 2px solid rgba(150, 70, 255, 0.6);
+        outline-offset: -2px;
+    }
+
+    /* Link externo inline (não é <a> para evitar aninhamento) */
+    .post-link-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: rgba(150, 70, 255, 0.85);
+        font-size: 13px;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: all 0.15s ease;
+    }
+
+    .post-link-inline:hover {
+        background: rgba(150, 70, 255, 0.1);
+        color: rgba(150, 70, 255, 1);
+    }
+
+    .post-link-inline svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+</style>
+
+<!-- Scripts do Feed -->
+<script>
+    // Auto-resize do textarea
+    const textarea = document.getElementById('post-textarea');
+    if (textarea) {
+        textarea.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    }
+
+    // Preview de imagem ao selecionar arquivo
+    const imageInput = document.getElementById('post-image-input');
+    const previewContainer = document.getElementById('image-preview-container');
+    const previewImg = document.getElementById('image-preview');
+
+    if (imageInput) {
+        imageInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    previewImg.src = ev.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    function removePreview() {
+        previewContainer.style.display = 'none';
+        previewImg.src = '';
+        imageInput.value = '';
+    }
+
+    // Toggle do input de link externo
+    const linkContainer = document.getElementById('link-input-container');
+    const linkInput = document.getElementById('post-link-input');
+
+    function toggleLinkInput() {
+        const isVisible = linkContainer.style.display !== 'none';
+        linkContainer.style.display = isVisible ? 'none' : 'flex';
+        if (!isVisible) linkInput.focus();
+    }
+
+    function removeLinkInput() {
+        linkContainer.style.display = 'none';
+        linkInput.value = '';
+    }
+
+    // Toggle do menu dropdown do post
+    function togglePostMenu(button) {
+        const wrapper = button.closest('.post-menu-wrapper');
+        const dropdown = wrapper.querySelector('.post-menu-dropdown');
+        
+        // Fecha outros menus abertos
+        document.querySelectorAll('.post-menu-dropdown.show').forEach(menu => {
+            if (menu !== dropdown) {
+                menu.classList.remove('show');
+            }
+        });
+        
+        dropdown.classList.toggle('show');
+    }
+
+    // Handle external link clicks (since we can't nest <a> inside <a>)
+    document.addEventListener('click', function(e) {
+        const linkInline = e.target.closest('.post-link-inline');
+        if (linkInline) {
+            const externalUrl = linkInline.dataset.externalUrl;
+            if (externalUrl) {
+                window.open(externalUrl, '_blank', 'noopener,noreferrer');
+            }
+        }
+    });
+
+    // Fecha menu ao clicar fora
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.post-menu-wrapper')) {
+            document.querySelectorAll('.post-menu-dropdown.show').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+    });
+
+    // Função de curtir via AJAX
+    function handleLike(button) {
+        const postId = button.getAttribute('data-post-id');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const url = `/post/${postId}/like/`;
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erro ao processar curtida');
+            }
+            return response.json();
+        })
+        .then(data => {
+            const likesCountSpan = button.querySelector('.likes-count');
+            likesCountSpan.textContent = data.likes_count;
+
+            if (data.liked) {
+                button.classList.add('liked');
+            } else {
+                button.classList.remove('liked');
+            }
+        })
+        .catch(error => {
+            console.error('Erro na requisição de curtida:', error);
+        });
+    }
+
+    // Função de salvar/remover salvos via AJAX
+    function handleBookmark(button) {
+        const postId = button.getAttribute('data-post-id');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const url = `/post/${postId}/bookmark/`;
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erro ao processar salvamento');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.saved) {
+                button.classList.add('saved');
+            } else {
+                button.classList.remove('saved');
+            }
+        })
+        .catch(error => {
+            console.error('Erro na requisição de salvamento:', error);
+        });
+    }
+
+    // Função de deletar post — abre modal customizado
+    let pendingDeletePostId = null;
+    let pendingDeleteButton = null;
+
+    function handleDeletePost(button) {
+        pendingDeletePostId = button.getAttribute('data-post-id');
+        pendingDeleteButton = button;
+
+        // Fecha o dropdown
+        document.querySelectorAll('.post-menu-dropdown.show').forEach(m => m.classList.remove('show'));
+
+        // Abre o modal
+        document.getElementById('delete-modal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-modal');
+        modal.style.display = 'none';
+        pendingDeletePostId = null;
+        pendingDeleteButton = null;
+    }
+
+    // Confirmar exclusão
+    document.getElementById('delete-confirm').addEventListener('click', function () {
+        if (!pendingDeletePostId) return;
+
+        const postId = pendingDeletePostId;
+        const button = pendingDeleteButton;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        closeDeleteModal();
+
+        fetch(`/post/${postId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Erro ao deletar post');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                const postCard = button.closest('.post-card');
+                postCard.style.transition = 'opacity 0.3s ease, transform 0.3s ease, max-height 0.4s ease';
+                postCard.style.opacity = '0';
+                postCard.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    postCard.remove();
+                    const feedContainer = document.querySelector('.feed-container');
+                    if (feedContainer.querySelectorAll('.post-card').length === 0) {
+                        const emptyState = document.createElement('div');
+                        emptyState.className = 'feed-empty-state';
+                        emptyState.innerHTML = `
+                            <svg class="feed-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            <h3>Seu feed está vazio</h3>
+                            <p>Siga pessoas para ver seus posts aqui!</p>
+                        `;
+                        feedContainer.appendChild(emptyState);
+                    }
+                }, 350);
+            }
+        })
+        .catch(error => console.error('Erro ao deletar:', error));
+    });
+
+    // Fechar modal ao clicar no overlay
+    document.getElementById('delete-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeDeleteModal();
+    });
+
+    // Fechar modal com tecla Escape
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+
+    // Auto-dismiss das mensagens após 4 segundos
+    document.querySelectorAll('.feed-alert').forEach(function (alert) {
+        setTimeout(function () {
+            alert.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            alert.style.opacity = '0';
+            alert.style.transform = 'translateY(-10px)';
+            setTimeout(function () { alert.remove(); }, 400);
+        }, 4000);
+    });
+</script>
 
 {% endblock %}

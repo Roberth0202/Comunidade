@@ -17,19 +17,26 @@ User = get_user_model()
 class FeedViewtest(TestCase):
     def setUp(self):
         # Cria um usuário para autenticação nos testes do feed
-        self.user = User.objects.create_user(username='testuser', password='123456', data_nascimento=date(2000, 1, 1))
+        # CustomUser usa email como USERNAME_FIELD, então login deve usar email
+        self.user = User.objects.create_user(
+            username='testuser', 
+            email='testuser@test.com',
+            password='123456', 
+            data_nascimento=date(2000, 1, 1)
+        )
         self.client = Client()
-        self.client.login(username='testuser', password='123456')
+        # Login usando email (USERNAME_FIELD)
+        self.client.login(username='testuser@test.com', password='123456')
 
     def test_feed_view(self):
         # Testa se a página de feed carrega corretamente e utiliza o template esperado
-        response = self.client.get(reverse('feed_view'))
+        response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'feed.html')
 
     def test_create_post(self):
         # Testa se um novo post é criado com sucesso e redireciona após a criação
-        response = self.client.post(reverse('feed_view'), {
+        response = self.client.post(reverse('home'), {
             'content': 'Video novo no canal Alanzoka',
             'link': 'https://www.youtube.com/@alanzoka'
         })
@@ -38,7 +45,7 @@ class FeedViewtest(TestCase):
 
     def test_create_post_failure(self):
         # Testa se a tentativa de criar um post com conteúdo vazio falha e não cria o post
-        response = self.client.post(reverse('feed_view'), {
+        response = self.client.post(reverse('home'), {
             'content': '',  # Conteúdo vazio
             'link': ''
         })
@@ -49,10 +56,16 @@ class FeedViewtest(TestCase):
 class PostDetailViewTest(TestCase):
     def setUp(self):
         # Cria um usuário e um post para os testes de detalhes do post
-        self.user = User.objects.create_user(username='testuser', password='123456', data_nascimento=date(2000, 1, 1))
+        self.user = User.objects.create_user(
+            username='testuser', 
+            email='testuser@test.com',
+            password='123456', 
+            data_nascimento=date(2000, 1, 1)
+        )
         self.post = Post.objects.create(author=self.user, content='Post de teste')
         self.client = Client()
-        self.client.login(username='testuser', password='123456')
+        # Login usando email (USERNAME_FIELD)
+        self.client.login(username='testuser@test.com', password='123456')
 
     def test_post_detail_page_loads(self):
         # Testa se a página de detalhes do post carrega corretamente e utiliza o template esperado

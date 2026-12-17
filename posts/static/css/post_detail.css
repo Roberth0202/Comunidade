@@ -1,0 +1,977 @@
+/* =============================================
+   POST DETAIL STYLES — Comuna Social
+   Design: Dark mode + Purple accent
+   ============================================= */
+
+/* Layout da página */
+.post-detail-page {
+    margin-left: 385px;
+    width: 46%;
+    padding: 20px 0 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Botão de voltar */
+.post-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(200, 190, 220, 0.6);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 8px 0;
+    margin-bottom: 12px;
+    transition: color 0.2s ease;
+    width: fit-content;
+}
+
+.post-detail-back:hover {
+    color: rgba(150, 70, 255, 0.85);
+}
+
+.post-detail-back svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Post principal expandido */
+.post-detail-card .post-text {
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+/* Timestamp completo */
+.post-detail-timestamp {
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid rgba(150, 70, 255, 0.08);
+    color: rgba(160, 150, 190, 0.5);
+    font-size: 16px;
+}
+
+/* Estatísticas */
+.post-detail-stats {
+    display: flex;
+    gap: 20px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(150, 70, 255, 0.08);
+    border-bottom: 1px solid rgba(150, 70, 255, 0.08);
+    font-size: 14px;
+    color: rgba(160, 150, 190, 0.5);
+}
+
+.post-detail-stats strong {
+    color: #e0dce6;
+    font-weight: 600;
+}
+
+/* ===== Comentários Composer ===== */
+.comment-compose {
+    background: rgba(18, 14, 30, 0.5);
+    border: 1px solid rgba(150, 70, 255, 0.12);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-top: 16px;
+}
+
+.comment-compose-inner {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.comment-avatar-link {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.comment-avatar-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.comment-input-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-input-area textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e0dce6;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    min-height: 24px;
+    line-height: 1.5;
+}
+
+.comment-input-area textarea::placeholder {
+    color: rgba(160, 150, 190, 0.35);
+}
+
+.comment-compose-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.comment-compose-tools {
+    display: flex;
+    gap: 4px;
+}
+
+.comment-tool-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: rgba(150, 70, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+.comment-tool-btn:hover {
+    background: rgba(150, 70, 255, 0.1);
+    color: rgba(150, 70, 255, 0.85);
+}
+
+.comment-tool-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.comment-submit-btn {
+    background: rgba(150, 70, 255, 0.85);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.comment-submit-btn:hover {
+    background: rgba(150, 70, 255, 1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(150, 70, 255, 0.3);
+}
+
+/* ===== Seção de Comentários ===== */
+.comments-section {
+    margin-top: 20px;
+}
+
+.comments-title {
+    color: #e0dce6;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.comments-count-badge {
+    background: rgba(150, 70, 255, 0.15);
+    color: rgba(150, 70, 255, 0.85);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+/* Card de comentário */
+.comment-card {
+    display: flex;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(150, 70, 255, 0.06);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.comment-card:last-child {
+    border-bottom: none;
+}
+
+.comment-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.comment-author {
+    color: #e0dce6;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.comment-author:hover {
+    color: rgba(150, 70, 255, 0.85);
+}
+
+.comment-meta {
+    color: rgba(160, 150, 190, 0.4);
+    font-size: 13px;
+}
+
+.comment-text {
+    color: rgba(220, 215, 230, 0.85);
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+    word-break: break-word;
+}
+
+.comment-media {
+    margin-top: 10px;
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 400px;
+}
+
+.comment-media img {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+}
+
+/* Empty state comentários */
+.comments-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    color: rgba(160, 150, 190, 0.35);
+    gap: 12px;
+}
+
+.comments-empty svg {
+    width: 40px;
+    height: 40px;
+    opacity: 0.3;
+}
+
+.comments-empty p {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* =============================================
+   ESTILOS DO BOTÃO CURTIR COMENTÁRIO
+   ============================================= */
+
+.comment-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+.comment-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: rgba(180, 170, 200, 0.5);
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.comment-action svg {
+    width: 18px;
+    height: 18px;
+    transition: all 0.2s ease;
+}
+
+/* Hover: Curtir comentário — rosa */
+.comment-action.like-btn:hover {
+    color: #f43f5e;
+    background: rgba(244, 63, 94, 0.1);
+}
+
+.comment-action.like-btn:hover svg {
+    color: #f43f5e;
+}
+
+/* Estado Curtido permanentemente */
+.comment-action.like-btn.liked {
+    color: #f43f5e;
+}
+
+.comment-action.like-btn.liked svg {
+    fill: #f43f5e;
+    stroke: #f43f5e;
+}
+
+/* Hover: Responder comentário — roxo */
+.comment-action.reply-btn:hover {
+    color: rgba(150, 70, 255, 0.85);
+    background: rgba(150, 70, 255, 0.1);
+}
+
+.comment-action.reply-btn:hover svg {
+    color: rgba(150, 70, 255, 0.85);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Menu dropdown (mesma paleta da feed) */
+.post-menu-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.post-menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    background: rgba(22, 16, 38, 0.95);
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(16px);
+    min-width: 160px;
+    z-index: 100;
+    overflow: hidden;
+    animation: menuSlideIn 0.18s ease-out;
+}
+
+.post-menu-dropdown.show {
+    display: block;
+}
+
+@keyframes menuSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.post-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 16px;
+    background: transparent;
+    border: none;
+    color: #e8e4ef;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+}
+
+.post-menu-item:hover {
+    background: rgba(150, 70, 255, 0.1);
+}
+
+.post-menu-item.delete-post-btn {
+    color: #f43f5e;
+}
+
+.post-menu-item.delete-post-btn:hover {
+    background: rgba(244, 63, 94, 0.1);
+}
+
+.post-menu-item svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Comment menu dropdown */
+.comment-menu-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.comment-menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    background: rgba(22, 16, 38, 0.95);
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(16px);
+    min-width: 160px;
+    z-index: 100;
+    overflow: hidden;
+    animation: menuSlideIn 0.18s ease-out;
+}
+
+.comment-menu-dropdown.show {
+    display: block;
+}
+
+.comment-menu-btn {
+    background: transparent;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    color: rgba(160, 150, 190, 0.5);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.comment-menu-btn:hover {
+    background: rgba(150, 70, 255, 0.1);
+    color: rgba(150, 70, 255, 0.85);
+}
+
+.comment-menu-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.comment-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 16px;
+    background: transparent;
+    border: none;
+    color: #e8e4ef;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+}
+
+.comment-menu-item:hover {
+    background: rgba(150, 70, 255, 0.1);
+}
+
+.comment-menu-item.delete-comment-btn {
+    color: #f43f5e;
+}
+
+.comment-menu-item.delete-comment-btn:hover {
+    background: rgba(244, 63, 94, 0.1);
+}
+
+.comment-menu-item svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ===== COMMENTS SECTION ===== */
+.comments-section {
+    margin-top: 20px;
+}
+
+.comments-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.comments-title {
+    color: #e0dce6;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.comments-count-badge {
+    background: rgba(150, 70, 255, 0.15);
+    color: rgba(150, 70, 255, 0.85);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.comments-sort select {
+    background: rgba(18, 14, 30, 0.5);
+    border: 1px solid rgba(150, 70, 255, 0.15);
+    border-radius: 8px;
+    color: #e0dce6;
+    font-size: 13px;
+    font-family: inherit;
+    padding: 8px 12px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comments-sort select:focus {
+    border-color: rgba(150, 70, 255, 0.5);
+    box-shadow: 0 0 0 3px rgba(150, 70, 255, 0.1);
+}
+
+.comments-sort select option {
+    background: #1a1228;
+    color: #e0dce6;
+}
+
+/* ===== LOAD MORE BUTTONS ===== */
+.load-more-comments-wrapper,
+.load-more-comments-btn {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.load-more-comments-btn,
+.load-replies-btn {
+    background: transparent;
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 20px;
+    color: rgba(150, 70, 255, 0.7);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.load-more-comments-btn:hover,
+.load-replies-btn:hover {
+    background: rgba(150, 70, 255, 0.1);
+    color: rgba(150, 70, 255, 1);
+    border-color: rgba(150, 70, 255, 0.4);
+}
+
+.load-more-comments-btn:disabled,
+.load-replies-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.load-replies-btn.hide-replies-btn {
+    color: rgba(244, 63, 94, 0.7);
+    border-color: rgba(244, 63, 94, 0.2);
+}
+
+.load-replies-btn.hide-replies-btn:hover {
+    background: rgba(244, 63, 94, 0.1);
+    color: #f43f5e;
+    border-color: rgba(244, 63, 94, 0.4);
+}
+
+/* ===== REPLY TO MENTION ===== */
+.reply-to-mention {
+    color: rgba(150, 70, 255, 0.85);
+    font-weight: 500;
+    margin-right: 4px;
+}
+
+.reply-to-mention a {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+}
+
+.reply-to-mention a:hover {
+    opacity: 0.7;
+    text-decoration: underline;
+}
+
+/* ===== REPLIES CONTAINER - FIXED INDENT ===== */
+.replies-container {
+    margin-top: 12px;
+    padding-left: 32px; /* Recuo fixo para respostas */
+    border-left: 2px solid rgba(150, 70, 255, 0.08);
+}
+
+.replies-container .comment-card {
+    border-bottom: 1px solid rgba(150, 70, 255, 0.04);
+}
+
+.replies-container .comment-card:last-child {
+    border-bottom: none;
+}
+
+/* Avatar menor em respostas */
+.replies-container .comment-avatar-link {
+    width: 32px;
+    height: 32px;
+}
+
+/* Fundo sutil para respostas (nível 1) */
+.comment-card[data-level="1"] {
+    background: rgba(150, 70, 255, 0.02);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0;
+}
+
+/* ===== REPLY FORM ===== */
+.reply-form-wrapper {
+    margin-top: 12px;
+    padding-left: 32px; /* Mesmo recuo do container de respostas */
+    animation: slideDown 0.2s ease-out;
+}
+
+.reply-form {
+    background: rgba(18, 14, 30, 0.5);
+    border: 1px solid rgba(150, 70, 255, 0.12);
+    border-radius: 16px;
+    padding: 16px 20px;
+}
+
+.reply-form-inner {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.reply-avatar-link {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.reply-avatar-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.reply-input-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.reply-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e0dce6;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    min-height: 24px;
+    line-height: 1.5;
+}
+
+.reply-textarea::placeholder {
+    color: rgba(160, 150, 190, 0.35);
+}
+
+.reply-compose-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.reply-compose-tools {
+    display: flex;
+    gap: 4px;
+}
+
+/* ===== COMMENT FOOTER ===== */
+.comment-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+.reply-tool-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: rgba(150, 70, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+.reply-tool-btn:hover {
+    background: rgba(150, 70, 255, 0.1);
+    color: rgba(150, 70, 255, 0.85);
+}
+
+.reply-tool-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.reply-submit-group {
+    display: flex;
+    gap: 8px;
+}
+
+.reply-cancel-btn {
+    background: transparent;
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    color: rgba(150, 70, 255, 0.7);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.reply-cancel-btn:hover {
+    background: rgba(150, 70, 255, 0.1);
+    color: rgba(150, 70, 255, 1);
+}
+
+.reply-cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.reply-submit-btn {
+    background: rgba(150, 70, 255, 0.85);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.reply-submit-btn:hover {
+    background: rgba(150, 70, 255, 1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(150, 70, 255, 0.3);
+}
+
+.reply-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Botão responder ativo */
+.reply-btn.active {
+    color: rgba(150, 70, 255, 0.85);
+    background: rgba(150, 70, 255, 0.1);
+}
+
+.reply-btn.active svg {
+    color: rgba(150, 70, 255, 0.85);
+}
+
+/* ===== NESTED REPLIES CONTAINER ===== */
+.replies-container {
+    margin-top: 8px;
+    padding-left: 48px; /* Indent para respostas aninhadas */
+    border-left: 2px solid rgba(150, 70, 255, 0.08);
+}
+
+.replies-container .comment-card {
+    border-bottom: 1px solid rgba(150, 70, 255, 0.04);
+}
+
+.replies-container .comment-card:last-child {
+    border-bottom: none;
+}
+
+/* Reduzir avatar em respostas aninhadas */
+.replies-container .comment-avatar-link {
+    width: 32px;
+    height: 32px;
+}
+
+/* Modal de exclusão */
+.delete-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: overlayFadeIn 0.2s ease-out;
+}
+
+@keyframes overlayFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.delete-modal {
+    background: rgba(22, 16, 38, 0.95);
+    border: 1px solid rgba(150, 70, 255, 0.2);
+    border-radius: 18px;
+    padding: 32px;
+    width: 90%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+    animation: modalScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.delete-modal-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(244, 63, 94, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+}
+
+.delete-modal-icon svg {
+    width: 28px;
+    height: 28px;
+    color: #f43f5e;
+}
+
+.delete-modal h3 {
+    color: #f0edf5;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.delete-modal p {
+    color: rgba(180, 170, 200, 0.65);
+    font-size: 14px;
+    margin: 0 0 24px;
+    line-height: 1.5;
+}
+
+.delete-modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.delete-modal-btn {
+    flex: 1;
+    padding: 11px 0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.delete-modal-btn.cancel {
+    background: rgba(150, 70, 255, 0.1);
+    color: #e8e4ef;
+    border: 1px solid rgba(150, 70, 255, 0.15);
+}
+
+.delete-modal-btn.cancel:hover {
+    background: rgba(150, 70, 255, 0.18);
+}
+
+.delete-modal-btn.confirm {
+    background: #f43f5e;
+    color: #fff;
+}
+
+.delete-modal-btn.confirm:hover {
+    background: #e11d48;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+}

@@ -8,7 +8,7 @@ def follow_counts(request):
     """
     if request.user.is_authenticated:
         user_with_counts = CustomUser.objects.annotate(
-            following=Count('seguidor', distinct=True),  # Quantos o usuário logado segue
+            following=Count('seguidores', distinct=True),  # Quantos o usuário logado segue
             followers=Count('seguindo', distinct=True)   # Quantos seguidores o usuário logado tem
         ).get(pk=request.user.pk)
         

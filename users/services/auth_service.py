@@ -1,4 +1,6 @@
-from .models import CustomUser, EmailVerificationToken, Follow
+"""
+Serviço de autenticação: validação de senha e registro de usuários.
+"""
 from django.contrib import messages
 from django.conf import settings
 from django.core.mail import send_mail
@@ -6,17 +8,12 @@ from django.utils.html import strip_tags
 from django.template.loader import render_to_string
 from django.contrib.auth.password_validation import validate_password, get_password_validators
 from django.core.exceptions import ValidationError
-from django.utils import timezone
-from datetime import timedelta
-from django.db.models import Count
-from django.db.models.signals import pre_save, post_delete
-from django.dispatch import receiver
-import cloudinary.uploader
+
+from users.models import CustomUser, EmailVerificationToken
 
 import re
 
 
-# ====================================== Validação de Senha (Refatorado) =======================================
 def validate_password_strength(password):
     """
     Executa uma série de validações de força da senha.
@@ -44,7 +41,6 @@ def validate_password_strength(password):
     validate_password(password, password_validators=password_validators)
 
 
-# criar um objeto validador de registro de usuario 
 class RegisterUser:
     def __init__(self, request, username, email, password1, password2, data_nascimento):
         self.username = username
@@ -91,6 +87,12 @@ class RegisterUser:
             is_valid = False
             return is_valid
 
+        # Verifica se o nome de usuário contém espaços ou caracteres inválidos (Regex)
+        if not re.match(r'^[\w._-]+$', self.username):
+            messages.error(self.request, 'O @ de usuário não permite espaços! Use apenas letras, números, pontos e hifens.', extra_tags='usuario_invalido')
+            is_valid = False
+            return is_valid
+
         # Verifica se o email tem formato válido
         email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
         if not re.match(email_pattern, self.email):
@@ -109,7 +111,6 @@ class RegisterUser:
                 messages.error(self.request, message)
             return False
 
-    #====================================== Método para criar um novo usuário ===================================
     def create_user(self):
         # Cria um novo usuário inativo ate verificar email
         user = CustomUser.objects.create_user(
@@ -121,9 +122,8 @@ class RegisterUser:
             e_verificado = False, # Define o email como não verificado inicialmente
         )
         
-        return user # Confirma a transação e salva o usuário no banco de dados
+        return user
 
-    # ================================ Método para enviar email de verificação ===================================
     def send_email_verification(self, user):
         
         # invalida tokens antigos não usados
@@ -159,68 +159,3 @@ class RegisterUser:
         except Exception as e:
             print(f'Erro ao enviar email de verificação: {e}')
             return False
-
-# função para deletar usuários não verificados depois de 7 dias
-def deleta_usuarios_nao_verificado():
-    
-    # calcula uma data 7 dias atrás
-    sete_dias_atras = timezone.now() - timedelta(days=7)
-    
-    # filtra os usuários que não verificaram o email e foram criados a mais de 7 dias   
-    usuarios_nao_verificados = CustomUser.objects.filter(
-        e_verificado=False, 
-        data_criacao__lte = sete_dias_atras) # __lte = "less than or equal" (menor ou igual)
-    
-    count = usuarios_nao_verificados.count() # conta quantos usuários serão deletados
-    usuarios_nao_verificados.delete()
-    return f'Deletados {count} usuários não verificados.'
-
-def get_follow_counts(user):
-    if not user.is_authenticated:
-        return {'seguindo': 0, 'seguidores': 0}
-
-    # 'seguindo' is the number of users `user` is following
-    seguindo = Follow.objects.filter(seguidor=user).count()
-    # 'seguidores' is the number of followers of `user`
-    seguidores = Follow.objects.filter(seguindo=user).count()
-    return {
-        'seguindo': seguindo,
-        'seguidores': seguidores
-    }
-    
-def user_stats_processor(request):
-    if not request.user.is_authenticated:
-        return {'logged_in_user_stats': None}
-    
-    try:
-        # Buscamos o usuário logado UMA VEZ com suas contagens anotadas
-        # Usamos nomes longos e únicos para NUNCA colidir com as views
-        user_with_stats = CustomUser.objects.annotate(
-            processor_following_count = Count('seguidor', distinct=True),
-            processor_followers_count = Count('seguindo', distinct=True),
-        ).get(pk=request.user.pk)
-        
-        # Criamos um dicionário limpo para o template
-        status_data = {
-            'following_count': user_with_stats.processor_following_count,
-            'followers_count': user_with_stats.processor_followers_count,
-            'username': user_with_stats.username,
-        }
-        
-        return {'logged_in_user_stats': status_data}
-        
-    except CustomUser.DoesNotExist:
-        return {'logged_in_user_stats': None}
-
-
-    
-@receiver(post_delete, sender=CustomUser)
-def deleta_imagem_ao_deletar_usuario(sender, instance, **kwargs):
-    """
-    Se o usuário for deletado do banco, deleta a foto dele do Cloudinary também.
-    """
-    if instance.avatar and hasattr(instance.avatar, 'public_id'):
-        cloudinary.uploader.destroy(instance.avatar.public_id)
-
-    if instance.capa and hasattr(instance.capa, 'public_id'):
-        cloudinary.uploader.destroy(instance.capa.public_id)

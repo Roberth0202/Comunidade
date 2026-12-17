@@ -13,6 +13,8 @@ body {
 
 .container-menu{
     position:fixed;
+    top: 0;
+    left: 0;
     width: 350px;
     height: 100vh;
     display: flex;
@@ -67,13 +69,37 @@ body {
     height: 100%;
     object-fit: cover;
 }
-.username{
-    color: #fff;
-    font-size: 18px;
+.text-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.display-name {
+    position: relative;
     display: flex;
 }
 
-.username p{
+.display-name p {
+    color: #f0edf5; /* Off-white for premium feel */
+    font-size: 1.15rem; /* Ligeiramente maior */
+    font-weight: 600; /* Negrito */
+    letter-spacing: -0.01em;
+    margin: 0;
+    padding: 0;
+}
+
+.username {
+    position: relative;
+    display: flex;
+    margin-top: 1px;
+}
+
+.username p {
+    color: rgba(180, 170, 200, 0.7); /* Premium gray */
+    font-size: 0.9rem; /* Menor / Em baixo */
+    font-weight: 400;
     margin: 0;
     padding: 0;
 }
@@ -182,41 +208,28 @@ body {
 
 @keyframes luz {
     0% {
-        /* Posição inicial (totalmente à esquerda) */
-        background-position-x: 20%;
+        background-position: 0% 50%;
     }
     50% {
-        /* Posição no meio (totalmente à direita) */
-        background-position-x: 80%;
+        background-position: 100% 50%;
     }
-
     100% {
-        /* Volta para a esquerda */
-        background-position-x: 20%;
+        background-position: 0% 50%;
     }
 }
-
 .luz-fundo {
-  /* 1. Posiciona o fundo atrás de todo o conteúdo */
     position: fixed;
-    width: 100vw;  /* 100% da largura da tela */
-    height: 100vh; /* 100% da altura da tela */
-    z-index: -1;   /* Coloca atrás de todo o resto */
-    
-    /* 2. Sua imagem de fundo (o gradiente) */
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    background-color: #050505;
+    /* Gradiente levemente mais vivo, dissipando sozinho sem usar CSS filter() */
     background-image: radial-gradient(
-        circle 550px at 50% 45%,
-        rgb(123, 24, 253, 0.7),
-        rgba(150, 70, 255, 0) 65% /* Aumentei o 60% para a luz ficar mais suave */
+        circle 700px at 50% 50%,
+        rgba(138, 48, 255, 0.35),
+        rgba(0, 0, 0, 0) 80%
     );
-    filter: blur(10px);
-    /* 3. Prepara a animação */
     background-repeat: no-repeat;
-
-    /* Faz o "palco" do gradiente ser 2x mais largo, 
-        para que ele possa "andar" de um lado para o outro */
-    background-size: 60% 100%;
-    /* 4. Aplica a animação */
-    /* Nome: luz | Duração: 10s | Ritmo: ease-in-out | Repetição: infinita */
-    animation: luz 2.5s ease-in-out infinite;
+    background-size: 130% 130%; /* Ligeiramente menor para mexer com suavidade */
+    animation: luz 5s ease-in-out infinite;
 }

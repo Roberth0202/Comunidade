@@ -276,3 +276,165 @@
 .hidden-input {
     display: none;
 }
+
+/* ==========================================
+   Cropper Modal Styles (Dark Glassmorphism)
+   ========================================== */
+.cropper-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 4, 16, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    animation: cropperFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cropperFadeIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.cropper-modal-container {
+    background: rgba(22, 16, 38, 0.95);
+    border: 1px solid rgba(150, 70, 255, 0.25);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(150, 70, 255, 0.15);
+    border-radius: 20px;
+    width: 90%;
+    max-width: 580px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.cropper-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(150, 70, 255, 0.15);
+}
+
+.cropper-modal-header h3 {
+    color: #f0edf5;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.cropper-close-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 26px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.cropper-close-btn:hover {
+    color: #ff4d4d;
+}
+
+.cropper-body {
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(10, 6, 20, 0.6);
+}
+
+.cropper-img-wrapper {
+    width: 100%;
+    max-height: 380px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.cropper-img-wrapper img {
+    max-width: 100%;
+    max-height: 380px;
+    display: block;
+}
+
+.cropper-toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: rgba(16, 11, 28, 0.8);
+    border-top: 1px solid rgba(150, 70, 255, 0.1);
+}
+
+.cropper-btn {
+    background: rgba(150, 70, 255, 0.12);
+    border: 1px solid rgba(150, 70, 255, 0.25);
+    color: #e8e4ef;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cropper-btn:hover {
+    background: rgba(150, 70, 255, 0.25);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.cropper-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid rgba(150, 70, 255, 0.15);
+}
+
+.cropper-btn-cancel {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #b4aac8;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cropper-btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.cropper-btn-apply {
+    background: #7c3aed;
+    border: none;
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+    transition: all 0.2s ease;
+}
+
+.cropper-btn-apply:hover {
+    background: #6d28d9;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6);
+}
+
+/* Máscara Circular para Cropper no Modo Avatar */
+.cropper-modal-overlay.avatar-mode .cropper-view-box,
+.cropper-modal-overlay.avatar-mode .cropper-face {
+    border-radius: 50%;
+}

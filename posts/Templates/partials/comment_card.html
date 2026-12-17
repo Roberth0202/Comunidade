@@ -1,0 +1,142 @@
+{% load static %}
+
+<div class="comment-card" data-comment-id="{{ comment.id }}" data-parent-id="{{ comment.parent_comment.id|default:'' }}" data-level="{{ comment.level }}">
+    <a href="{% url 'perfil' comment.author.username %}" class="comment-avatar-link">
+        {% if comment.author.avatar %}
+        <img src="{{ comment.author.avatar.url }}" alt="{{ comment.author.username }}">
+        {% else %}
+        <img src="{% static 'img/default-avatar.svg' %}" alt="{{ comment.author.username }}">
+        {% endif %}
+    </a>
+    <div class="comment-content">
+        <div class="comment-header">
+            <a href="{% url 'perfil' comment.author.username %}" class="comment-author">
+                {% if comment.author.display_name and comment.author.display_name != 'None' %}
+                {{ comment.author.display_name }}
+                {% else %}
+                {{ comment.author.username }}
+                {% endif %}
+            </a>
+            <span class="comment-meta">@{{ comment.author.username }} · {{ comment.created_at|timesince }}</span>
+
+            {% if comment.author == user %}
+            <div class="comment-menu-wrapper">
+                <button class="comment-menu-btn" aria-label="Menu do comentário" onclick="toggleCommentMenu(this)">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="5" cy="12" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="19" cy="12" r="2" />
+                    </svg>
+                </button>
+                <div class="comment-menu-dropdown" id="comment-menu-{{ comment.id }}">
+                    <button class="comment-menu-item delete-comment-btn" data-comment-id="{{ comment.id }}" onclick="handleDeleteComment(this)" aria-label="Deletar comentário">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                        </svg>
+                        <span>Deletar</span>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% if comment.content %}
+        <p class="comment-text">
+            {% if comment.reply_to %}
+            <span class="reply-to-mention">@<a href="{% url 'perfil' comment.reply_to.username %}">{{ comment.reply_to.username }}</a></span> 
+            {% endif %}
+            {{ comment.content }}
+        </p>
+        {% endif %}
+
+        {% if comment.image %}
+        <div class="comment-media">
+            <img src="{{ comment.image.url }}" alt="Imagem do comentário" loading="lazy">
+        </div>
+        {% endif %}
+
+        {% if comment.external_link %}
+        <div class="post-link-inline" data-external-url="{{ comment.external_link }}" onclick="event.stopPropagation();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>{{ comment.external_link }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Footer do comentário: Curtir, Responder -->
+        <div class="comment-footer">
+            <button class="comment-action like-btn{% if comment.id in liked_comment_ids %} liked{% endif %}"
+                    data-comment-id="{{ comment.id }}"
+                    onclick="handleCommentLike(this)"
+                    aria-label="Curtir comentário">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <span class="likes-count">{{ comment.likes_count }}</span>
+            </button>
+            
+            <button class="comment-action reply-btn" 
+                    data-comment-id="{{ comment.id }}"
+                    onclick="toggleReplyForm(this)"
+                    aria-label="Responder comentário">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span class="replies-count">{{ comment.replies_count|default:comment.replies.count }}</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Formulário de resposta (inicialmente oculto) -->
+<div class="reply-form-wrapper" id="reply-form-{{ comment.id }}" style="display: none;">
+    <form class="reply-form" data-parent-comment-id="{{ comment.id }}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <!-- Hidden input para reply_to quando for resposta a resposta -->
+        <input type="hidden" name="reply_to_id" value="">
+        <div class="reply-form-inner">
+            <a href="{% url 'perfil' user.username %}" class="reply-avatar-link">
+                {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+                {% else %}
+                <img src="{% static 'img/default-avatar.svg' %}" alt="{{ user.username }}">
+                {% endif %}
+            </a>
+            <div class="reply-input-area">
+                <textarea name="content" class="reply-textarea" placeholder="Escreva uma resposta..." rows="1"></textarea>
+                <div class="reply-compose-actions">
+                    <div class="reply-compose-tools">
+                        <label class="reply-tool-btn" aria-label="Adicionar imagem">
+                            <input type="file" name="image" accept="image/*" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                        </label>
+                    </div>
+                    <div class="reply-submit-group">
+                        <button type="button" class="reply-cancel-btn" onclick="closeReplyForm(this)">Cancelar</button>
+                        <button type="submit" class="reply-submit-btn">Responder</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Container para respostas aninhadas (carregado via AJAX) -->
+<div class="replies-container" id="replies-{{ comment.id }}" data-comment-id="{{ comment.id }}">
+    {% if comment.replies_count|default:comment.replies.count > 0 %}
+        <button class="load-replies-btn" 
+                data-comment-id="{{ comment.id }}"
+                data-page="1"
+                onclick="loadReplies(this)">
+            Ver {{ comment.replies_count|default:comment.replies.count }} respostas
+        </button>
+    {% endif %}
+</div>

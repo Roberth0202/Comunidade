@@ -1,0 +1,389 @@
+/* ============================================
+   Notifications Page - Dark Premium Design
+   Espelha o design system do setting.css
+   ============================================ */
+
+/* Layout principal - idêntico ao .config-perfil */
+.notif-page {
+    display: flex;
+    width: calc(100% - 350px);
+    margin-left: 350px;
+    min-height: 100vh;
+    padding: 20px 20px;
+    box-sizing: border-box;
+}
+
+/* Container - idêntico ao .config-perfil-container */
+.notif-container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(15, 10, 30, 0.7);
+    border: 1px solid rgba(120, 60, 220, 0.25);
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-sizing: border-box;
+    backdrop-filter: blur(12px);
+    box-shadow:
+        0 0 40px rgba(120, 60, 220, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    height: fit-content;
+}
+
+/* Header - idêntico ao .config-perfil-header */
+.notif-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+}
+
+.notif-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(120, 60, 220, 0.2);
+    border: 1px solid rgba(120, 60, 220, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(160, 120, 255, 0.9);
+}
+
+.notif-header h2 {
+    color: #f0edf5;
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+/* ============================================
+   Tab Navigation - idêntico ao .config-tabs
+   ============================================ */
+.notif-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+    background: rgba(10, 6, 25, 0.5);
+    border-radius: 14px;
+    padding: 5px;
+    border: 1px solid rgba(120, 60, 220, 0.15);
+}
+
+.notif-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(180, 170, 210, 0.55);
+    font-size: 0.88rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.01em;
+}
+
+.notif-tab:hover {
+    color: rgba(200, 185, 230, 0.85);
+    background: rgba(120, 60, 220, 0.08);
+}
+
+.notif-tab.active {
+    background: rgba(120, 60, 220, 0.25);
+    color: rgba(210, 190, 255, 0.95);
+    border: 1px solid rgba(120, 60, 220, 0.3);
+    box-shadow: 0 2px 12px rgba(120, 60, 220, 0.15);
+}
+
+/* Tab Content - idêntico ao .config-tab-content */
+.notif-tab-content {
+    display: none;
+    animation: notifFadeIn 0.3s ease;
+}
+
+.notif-tab-content.active {
+    display: block;
+}
+
+@keyframes notifFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   Grupos de Notificações
+   ============================================ */
+.notif-group {
+    margin-bottom: 8px;
+}
+
+.notif-group-title {
+    color: rgba(180, 170, 210, 0.55);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+    padding-left: 4px;
+}
+
+/* Lista - segue o padrão de .privacy-details */
+.notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: rgba(10, 6, 25, 0.35);
+    border-radius: 14px;
+    border: 1px solid rgba(120, 60, 220, 0.1);
+    overflow: hidden;
+}
+
+/* ============================================
+   Item de Notificação - segue .privacy-detail-item
+   ============================================ */
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    transition: background 0.2s ease;
+    position: relative;
+}
+
+.notif-item:hover {
+    background: rgba(120, 60, 220, 0.06);
+}
+
+.notif-item + .notif-item {
+    border-top: 1px solid rgba(120, 60, 220, 0.08);
+}
+
+/* Estado não lido */
+.notif-item.unread {
+    background: rgba(120, 60, 220, 0.05);
+}
+
+.notif-item.unread:hover {
+    background: rgba(120, 60, 220, 0.1);
+}
+
+/* Dot indicador de não lido */
+.notif-unread-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(160, 120, 255, 0.9);
+    box-shadow: 0 0 8px rgba(160, 120, 255, 0.4);
+    flex-shrink: 0;
+    margin-top: 8px;
+    animation: dotPulse 2s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(160, 120, 255, 0.3); }
+    50%      { box-shadow: 0 0 12px rgba(160, 120, 255, 0.6); }
+}
+
+/* ============================================
+   Avatar + Badge de Tipo
+   ============================================ */
+.notif-avatar {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.notif-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(120, 60, 220, 0.35);
+}
+
+.notif-type-badge {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(15, 10, 30, 0.95);
+}
+
+.badge-like {
+    background: #EC4899;
+    color: #fff;
+}
+
+.badge-comment {
+    background: #3B82F6;
+    color: #fff;
+}
+
+.badge-follow {
+    background: rgba(120, 60, 220, 0.85);
+    color: #fff;
+}
+
+.badge-request {
+    background: #10B981;
+    color: #fff;
+}
+
+/* ============================================
+   Corpo do Texto
+   ============================================ */
+.notif-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.notif-text {
+    color: rgba(200, 190, 220, 0.75);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.notif-actor {
+    color: #f0edf5;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.notif-actor:hover {
+    color: rgba(190, 165, 255, 0.95);
+}
+
+.notif-time {
+    color: rgba(160, 150, 190, 0.45);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+/* ============================================
+   Botões de Ação (Aceitar / Recusar)
+   Seguem o padrão dos botões do settings
+   ============================================ */
+.notif-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.notif-btn {
+    padding: 8px 20px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.02em;
+    border: none;
+}
+
+/* Aceitar - gradiente roxo como .config-btn-salvar */
+.notif-btn-accept {
+    background: linear-gradient(135deg, rgba(120, 60, 220, 0.9), rgba(160, 90, 255, 0.9));
+    color: #fff;
+}
+
+.notif-btn-accept:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(120, 60, 220, 0.35);
+    background: linear-gradient(135deg, rgba(130, 70, 230, 1), rgba(170, 100, 255, 1));
+}
+
+/* Recusar - estilo ghost como .email-modal-btn-cancel */
+.notif-btn-decline {
+    background: rgba(120, 60, 220, 0.08);
+    color: rgba(180, 165, 215, 0.75);
+    border: 1px solid rgba(120, 60, 220, 0.18);
+}
+
+.notif-btn-decline:hover {
+    background: rgba(244, 33, 46, 0.1);
+    color: #f4212e;
+    border-color: rgba(244, 33, 46, 0.25);
+}
+
+/* ============================================
+   Empty State
+   ============================================ */
+.notif-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.notif-empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: rgba(120, 60, 220, 0.1);
+    border: 1px solid rgba(120, 60, 220, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(160, 120, 255, 0.5);
+    margin-bottom: 20px;
+}
+
+.notif-empty h3 {
+    color: #f0edf5;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+}
+
+.notif-empty p {
+    color: rgba(180, 170, 210, 0.55);
+    font-size: 0.85rem;
+    margin: 0;
+    max-width: 280px;
+    line-height: 1.5;
+}
+
+/* ============================================
+   Responsivo
+   ============================================ */
+@media (max-width: 768px) {
+    .notif-page {
+        width: 100%;
+        margin-left: 0;
+        padding: 12px;
+    }
+
+    .notif-container {
+        padding: 24px 20px;
+        border-radius: 16px;
+    }
+
+    .notif-actions {
+        width: 100%;
+    }
+
+    .notif-btn {
+        flex: 1;
+    }
+}

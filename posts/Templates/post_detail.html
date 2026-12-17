@@ -1,0 +1,1039 @@
+{% extends 'feed_base.html' %}
+{% load static %}
+{% load cloudinary %}
+
+{% block content %}
+
+<div class="post-detail-page">
+
+    <!-- Botão de voltar -->
+    <a href="{% url 'home' %}" class="post-detail-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+        </svg>
+        <span>Voltar</span>
+    </a>
+
+    <!-- ========================= POST PRINCIPAL ========================= -->
+    <article class="post-card post-detail-card" data-post-id="{{ post.id }}">
+
+        <!-- Header: Avatar + Nome + Menu -->
+        <div class="post-header">
+            <a href="{% url 'perfil' post.author.username %}" class="post-avatar-link">
+                {% if post.author.avatar %}
+                <img src="{{ post.author.avatar.url }}" alt="{{ post.author.username }}">
+                {% else %}
+                <img src="{% static 'img/default-avatar.svg' %}" alt="{{ post.author.username }}">
+                {% endif %}
+            </a>
+
+            <div class="post-user-info">
+                <a href="{% url 'perfil' post.author.username %}" class="post-display-name">
+                    {% if post.author.display_name and post.author.display_name != 'None' %}
+                    {{ post.author.display_name }}
+                    {% else %}
+                    {{ post.author.username }}
+                    {% endif %}
+                </a>
+                <span class="post-meta">@{{ post.author.username }} · {{ post.created_at|timesince }}</span>
+            </div>
+
+            <div class="post-menu-wrapper">
+                <button class="post-menu-btn" aria-label="Menu do post" onclick="togglePostMenu(this)">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="5" cy="12" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="19" cy="12" r="2" />
+                    </svg>
+                </button>
+                <div class="post-menu-dropdown">
+                    {% if post.author == user %}
+                    <button class="post-menu-item delete-post-btn" data-post-id="{{ post.id }}" onclick="handleDeletePost(this)" aria-label="Deletar post">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                        </svg>
+                        <span>Deletar</span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Body: Texto + Mídia -->
+        <div class="post-body">
+            {% if post.content %}
+            <p class="post-text">{{ post.content }}</p>
+            {% endif %}
+
+            {% if post.image %}
+            <div class="post-media">
+                <img src="{{ post.image.url }}" alt="Imagem do post" loading="lazy">
+            </div>
+            {% endif %}
+
+            {% if post.video %}
+            <div class="post-media">
+                <video controls preload="metadata">
+                    <source src="{{ post.video.url }}" type="video/mp4">
+                    Seu navegador não suporta vídeo.
+                </video>
+            </div>
+            {% endif %}
+
+            {% if post.external_link %}
+            <a href="{{ post.external_link }}" class="post-link" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>{{ post.external_link }}</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Timestamp completo -->
+        <div class="post-detail-timestamp">
+            <span>{{ post.created_at|date:"H:i" }} · {{ post.created_at|date:"d \d\e F \d\e Y" }}</span>
+        </div>
+
+    
+        <!-- Footer: Ações -->
+        <div class="post-footer">
+            {% csrf_token %}
+            <button class="post-action like-btn{% if post.id in liked_post_ids %} liked{% endif %}" 
+                    data-post-id="{{ post.id }}" 
+                    onclick="handleLike(this)" 
+                    aria-label="Curtir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <span class="likes-count">{{ post.likes_count }}</span>
+            </button>
+
+            <button class="post-action comment-btn" aria-label="Comentar" onclick="document.getElementById('comment-textarea').focus()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span class="comments-count">{{ post.comments_count }}</span>
+            </button>
+
+            <button class="post-action share-btn" aria-label="Compartilhar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <polyline points="7 23 3 19 7 15" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+                <span>{{ post.shares_count }}</span>
+            </button>
+
+            <button class="post-action bookmark-btn{% if post.id in bookmarked_post_ids %} saved{% endif %}" 
+                    data-post-id="{{ post.id }}" 
+                    onclick="handleBookmark(this)" 
+                    aria-label="Salvar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+            </button>
+        </div>
+
+    </article>
+
+    <!-- ========================= CRIAR COMENTÁRIO ========================= -->
+    <div class="comment-compose">
+        <form method="POST" enctype="multipart/form-data" id="comment-form">
+            {% csrf_token %}
+            <div class="comment-compose-inner">
+                <a href="{% url 'perfil' user.username %}" class="comment-avatar-link">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+                    {% else %}
+                    <img src="{% static 'img/default-avatar.svg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </a>
+                <div class="comment-input-area">
+                    <textarea name="content" id="comment-textarea" placeholder="Escreva um comentário..." rows="1"></textarea>
+                    <div class="comment-compose-actions">
+                        <div class="comment-compose-tools">
+                            <label class="comment-tool-btn" aria-label="Adicionar imagem">
+                                <input type="file" name="image" accept="image/*" hidden>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                    <circle cx="8.5" cy="8.5" r="1.5" />
+                                    <polyline points="21 15 16 10 5 21" />
+                                </svg>
+                            </label>
+                        </div>
+                        <button type="submit" class="comment-submit-btn">Comentar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ========================= LISTA DE COMENTÁRIOS ========================= -->
+    <div class="comments-section">
+        <div class="comments-header">
+            <h3 class="comments-title">Comentários <span class="comments-count-badge">{{ post.comments_count }}</span></h3>
+        </div>
+
+        <div id="comments-list">
+            {% for comment in comments %}
+                {% include 'partials/comment_card.html' with comment=comment user=user liked_comment_ids=liked_comment_ids %}
+            {% empty %}
+            <div class="comments-empty" id="comments-empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <p>Nenhum comentário ainda. Seja o primeiro!</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Botão carregar mais comentários principais -->
+        {% if page_obj.has_next %}
+        <div class="load-more-comments-wrapper">
+            <button class="load-more-comments-btn" 
+                    data-page="{{ page_obj.next_page_number }}"
+                    onclick="loadMoreComments(this)">
+                Carregar mais comentários
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="delete-modal-overlay" id="delete-modal" style="display: none;">
+    <div class="delete-modal">
+        <div class="delete-modal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+        </div>
+        <h3>Deletar post?</h3>
+        <p>Essa ação é permanente e não pode ser desfeita.</p>
+        <div class="delete-modal-actions">
+            <button class="delete-modal-btn cancel" onclick="closeDeleteModal()">Cancelar</button>
+            <button class="delete-modal-btn confirm" id="delete-confirm">Deletar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= ESTILOS ========================= -->
+<link rel="stylesheet" href="{% static 'css/post_detail.css' %}">
+
+<!-- ========================= SCRIPTS ========================= -->
+<script>
+    // Auto-resize textarea de comentário
+    const commentTextarea = document.getElementById('comment-textarea');
+    if (commentTextarea) {
+        commentTextarea.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    }
+
+    // Toggle menu dropdown
+    function togglePostMenu(button) {
+        const wrapper = button.closest('.post-menu-wrapper');
+        const dropdown = wrapper.querySelector('.post-menu-dropdown');
+        document.querySelectorAll('.post-menu-dropdown.show').forEach(m => {
+            if (m !== dropdown) m.classList.remove('show');
+        });
+        dropdown.classList.toggle('show');
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.post-menu-wrapper')) {
+            document.querySelectorAll('.post-menu-dropdown.show').forEach(m => m.classList.remove('show'));
+        }
+    });
+
+    // Curtir via AJAX
+    function handleLike(button) {
+        const postId = button.getAttribute('data-post-id');
+        const csrfToken = button.closest('.post-footer').querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch(`/post/${postId}/like/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            button.querySelector('.likes-count').textContent = data.likes_count;
+            button.classList.toggle('liked', data.liked);
+            // Atualiza as estatísticas
+            document.querySelector('.post-detail-stats strong').textContent = data.likes_count;
+        })
+        .catch(e => console.error('Erro:', e));
+    }
+
+    // Salvar via AJAX
+    function handleBookmark(button) {
+        const postId = button.getAttribute('data-post-id');
+        const csrfToken = button.closest('.post-footer').querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch(`/post/${postId}/bookmark/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(data => button.classList.toggle('saved', data.saved))
+        .catch(e => console.error('Erro:', e));
+    }
+
+    // Curtir comentário via AJAX
+    function handleCommentLike(button) {
+        const commentId = button.getAttribute('data-comment-id');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch(`/comment/${commentId}/like/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            button.querySelector('.likes-count').textContent = data.likes_count;
+            button.classList.toggle('liked', data.liked);
+        })
+        .catch(e => console.error('Erro:', e));
+    }
+
+    // Deletar post
+    let pendingDeletePostId = null;
+    let pendingDeleteButton = null;
+
+    function handleDeletePost(button) {
+        pendingDeletePostId = button.getAttribute('data-post-id');
+        pendingDeleteButton = button;
+        document.querySelectorAll('.post-menu-dropdown.show').forEach(m => m.classList.remove('show'));
+        document.getElementById('delete-modal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('delete-modal').style.display = 'none';
+        pendingDeletePostId = null;
+        pendingDeleteButton = null;
+    }
+
+    document.getElementById('delete-confirm').addEventListener('click', function () {
+        if (!pendingDeletePostId) return;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        closeDeleteModal();
+
+        fetch(`/post/${pendingDeletePostId}/delete/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) window.location.href = '/';
+        })
+        .catch(e => console.error('Erro:', e));
+    });
+
+    document.getElementById('delete-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeDeleteModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+
+    // AJAX Comment Creation
+    document.getElementById('comment-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        
+        const form = this;
+        const textarea = document.getElementById('comment-textarea');
+        const submitBtn = form.querySelector('.comment-submit-btn');
+        const content = textarea.value.trim();
+        const imageInput = form.querySelector('input[name="image"]');
+        const hasImage = imageInput && imageInput.files.length > 0;
+        
+        if (!content && !hasImage) {
+            return; // Não envia se estiver vazio
+        }
+
+        // Desabilita botão durante envio
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando...';
+
+        const formData = new FormData(form);
+        const postId = form.closest('.post-detail-page').querySelector('[data-post-id]')?.dataset?.postId;
+        // Get post_id from URL: /username/post/123/
+        const urlParts = window.location.pathname.split('/');
+        const postIdFromUrl = urlParts[urlParts.indexOf('post') + 1];
+
+        fetch(`/post/${postIdFromUrl}/comment/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+            },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                // Limpa formulário
+                textarea.value = '';
+                textarea.style.height = 'auto';
+                if (imageInput) imageInput.value = '';
+                
+                // Remove estado vazio se existir
+                const emptyState = document.getElementById('comments-empty-state');
+                if (emptyState) emptyState.remove();
+                
+                // Garante que o #comments-list existe (pode ter sido removido ao deletar todos os comentários)
+                let commentsList = document.getElementById('comments-list');
+                if (!commentsList) {
+                    // Recria estrutura da seção de comentários
+                    const commentsSection = document.querySelector('.comments-section');
+                    if (commentsSection) {
+                        commentsSection.innerHTML = `
+                            <div class="comments-header">
+                                <h3 class="comments-title">Comentários <span class="comments-count-badge">${data.comments_count}</span></h3>
+                            </div>
+                            <div id="comments-list"></div>
+                            ${data.has_more_comments ? '<div class="load-more-comments-wrapper"><button class="load-more-comments-btn" data-page="2" onclick="loadMoreComments(this)">Carregar mais comentários</button></div>' : ''}
+                        `;
+                        commentsList = document.getElementById('comments-list');
+                    }
+                }
+                
+                // Insere novo comentário no topo da lista
+                if (commentsList) {
+                    // Cria container temporário para parsear HTML
+                    const temp = document.createElement('div');
+                    temp.innerHTML = data.comment_html;
+                    
+                    // Insere todos os elementos filhos (comment-card, reply-form-wrapper, replies-container)
+                    // Em ordem reversa para manter a ordem correta no DOM
+                    const children = Array.from(temp.children).reverse();
+                    children.forEach((child, index) => {
+                        // Adiciona animação de entrada ao comment-card (último elemento na ordem reversa = primeiro na original)
+                        if (index === children.length - 1) {
+                            child.style.opacity = '0';
+                            child.style.transform = 'translateY(-10px)';
+                            child.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                        }
+                        
+                        // Insere no topo (após o título)
+                        commentsList.insertBefore(child, commentsList.firstChild);
+                    });
+                    
+                    // Trigger reflow e anima para o comment-card
+                    requestAnimationFrame(() => {
+                        const newComment = commentsList.querySelector('.comment-card');
+                        if (newComment) {
+                            newComment.style.opacity = '1';
+                            newComment.style.transform = 'translateY(0)';
+                        }
+                    });
+                    
+                    // Anexa handlers ao novo formulário de resposta do comentário
+                    attachReplyFormHandlers();
+                }
+                
+                // Atualiza contadores
+                const stats = document.querySelector('.post-detail-stats strong');
+                if (stats) stats.textContent = data.comments_count;
+            } else {
+                alert(data.error || 'Erro ao enviar comentário');
+            }
+        })
+        .catch(e => {
+            console.error('Erro:', e);
+            alert('Erro ao enviar comentário');
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Comentar';
+        });
+    });
+
+    // Comment menu dropdown
+    function toggleCommentMenu(button) {
+        const wrapper = button.closest('.comment-menu-wrapper');
+        const dropdown = wrapper.querySelector('.comment-menu-dropdown');
+        document.querySelectorAll('.comment-menu-dropdown.show').forEach(m => {
+            if (m !== dropdown) m.classList.remove('show');
+        });
+        dropdown.classList.toggle('show');
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.comment-menu-wrapper')) {
+            document.querySelectorAll('.comment-menu-dropdown.show').forEach(m => m.classList.remove('show'));
+        }
+    });
+
+    // ========================= REPLY FUNCTIONALITY =========================
+    
+    // Toggle reply form visibility
+    function toggleReplyForm(button) {
+        const commentId = button.getAttribute('data-comment-id');
+        const replyFormWrapper = document.getElementById(`reply-form-${commentId}`);
+        const isHidden = replyFormWrapper.style.display === 'none' || replyFormWrapper.style.display === '';
+        
+        // Close all other reply forms
+        document.querySelectorAll('.reply-form-wrapper').forEach(wrapper => {
+            if (wrapper.id !== `reply-form-${commentId}`) {
+                wrapper.style.display = 'none';
+            }
+        });
+        
+        if (isHidden) {
+            replyFormWrapper.style.display = 'block';
+            // Focus the textarea
+            const textarea = replyFormWrapper.querySelector('.reply-textarea');
+            if (textarea) {
+                textarea.focus();
+                // Auto-resize
+                textarea.addEventListener('input', function () {
+                    this.style.height = 'auto';
+                    this.style.height = this.scrollHeight + 'px';
+                });
+            }
+            // Add active state to button
+            button.classList.add('active');
+        } else {
+            replyFormWrapper.style.display = 'none';
+            button.classList.remove('active');
+        }
+    }
+    
+    // Close reply form if clicked outside and it's empty
+    document.addEventListener('click', function (e) {
+        const openReplyForm = document.querySelector('.reply-form-wrapper[style*="block"]');
+        if (!openReplyForm) return;
+        
+        // Verifica se o clique foi fora do formulário e do botão de responder
+        const replyBtn = document.querySelector(`.reply-btn.active`);
+        if (replyBtn && (replyBtn === e.target || replyBtn.contains(e.target))) return;
+        
+        if (!openReplyForm.contains(e.target)) {
+            const textarea = openReplyForm.querySelector('.reply-textarea');
+            const imageInput = openReplyForm.querySelector('input[name="image"]');
+            const hasContent = textarea && textarea.value.trim() !== '';
+            const hasImage = imageInput && imageInput.files.length > 0;
+            
+            // Só fecha se estiver vazio (sem texto e sem imagem)
+            if (!hasContent && !hasImage) {
+                openReplyForm.style.display = 'none';
+                if (replyBtn) replyBtn.classList.remove('active');
+            }
+        }
+    });
+    
+    // Close reply form
+    function closeReplyForm(button) {
+        const replyFormWrapper = button.closest('.reply-form-wrapper');
+        const commentId = replyFormWrapper.id.replace('reply-form-', '');
+        const replyBtn = document.querySelector(`.reply-btn[data-comment-id="${commentId}"]`);
+        replyFormWrapper.style.display = 'none';
+        if (replyBtn) replyBtn.classList.remove('active');
+    }
+    
+    // Handle reply form submission
+    function handleReplySubmit(form, event) {
+        event.preventDefault();
+        
+        const parentCommentId = form.getAttribute('data-parent-comment-id');
+        const textarea = form.querySelector('.reply-textarea');
+        const submitBtn = form.querySelector('.reply-submit-btn');
+        const cancelBtn = form.querySelector('.reply-cancel-btn');
+        const content = textarea.value.trim();
+        const imageInput = form.querySelector('input[name="image"]');
+        const hasImage = imageInput && imageInput.files.length > 0;
+        
+        if (!content && !hasImage) {
+            return; // Não envia se estiver vazio
+        }
+        
+        // Desabilita botões durante envio
+        submitBtn.disabled = true;
+        cancelBtn.disabled = true;
+        submitBtn.textContent = 'Enviando...';
+        
+        const formData = new FormData(form);
+        const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch(`/comment/${parentCommentId}/reply/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+            },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(data => {
+                    if (data.success) {
+                        // Limpa formulário
+                        textarea.value = '';
+                        textarea.style.height = 'auto';
+                        if (imageInput) imageInput.value = '';
+
+                        // Esconde o formulário
+                        const replyFormWrapper = document.getElementById(`reply-form-${parentCommentId}`);
+                        replyFormWrapper.style.display = 'none';
+                        const replyBtn = document.querySelector(`.reply-btn[data-comment-id="${parentCommentId}"]`);
+                        if (replyBtn) replyBtn.classList.remove('active');
+
+                        // IMPORTANTE: Usa parent_comment_id retornado pelo backend (pode ser diferente do parentCommentId
+                        // quando se responde a uma resposta - o backend achata para nível 2)
+                        const actualParentId = data.parent_comment_id || parentCommentId;
+
+                        // Insere a resposta no container de respostas do comentário pai correto.
+                        // Se ainda não existe (primeira resposta), cria o container e o botão de ocultar.
+                        let repliesContainer = document.getElementById(`replies-${actualParentId}`);
+                        if (!repliesContainer) {
+                            repliesContainer = document.createElement('div');
+                            repliesContainer.className = 'replies-container';
+                            repliesContainer.id = `replies-${actualParentId}`;
+                            repliesContainer.setAttribute('data-comment-id', actualParentId);
+                            
+                            const parentCard = document.querySelector(`.comment-card[data-comment-id="${actualParentId}"]`);
+                            const replyForm = document.getElementById(`reply-form-${actualParentId}`);
+                            if (replyForm) {
+                                replyForm.insertAdjacentElement('afterend', repliesContainer);
+                            } else if (parentCard) {
+                                parentCard.insertAdjacentElement('afterend', repliesContainer);
+                            }
+                        }
+                        
+                        if (repliesContainer) {
+                            repliesContainer.style.display = 'block';
+                            
+                            // Cria container temporário para parsear HTML
+                            const temp = document.createElement('div');
+                            temp.innerHTML = data.reply_html;
+                            
+                            // Insere TODOS os elementos (comment-card, reply-form-wrapper, replies-container)
+                            // ANTES dos botões de controle (Ver mais / Ocultar respostas)
+                            const controlBtn = repliesContainer.querySelector('.load-replies-btn');
+                            const firstEl = temp.firstElementChild;
+                            while (temp.firstElementChild) {
+                                const el = temp.firstElementChild;
+                                // Animação apenas no comment-card
+                                if (el.classList.contains('comment-card')) {
+                                    el.style.opacity = '0';
+                                    el.style.transform = 'translateY(-10px)';
+                                    el.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                                }
+                                if (controlBtn) {
+                                    repliesContainer.insertBefore(el, controlBtn);
+                                } else {
+                                    repliesContainer.appendChild(el);
+                                }
+                                if (el.classList.contains('comment-card')) {
+                                    requestAnimationFrame(() => {
+                                        el.style.opacity = '1';
+                                        el.style.transform = 'translateY(0)';
+                                    });
+                                }
+                            }
+                            
+                            // Verifica se as respostas JÁ estavam expandidas ANTES de inserir a nova
+                            // (procura pelo botão "Ocultar respostas" que só existe quando expandido)
+                            const wasExpanded = repliesContainer.querySelector('.hide-replies-btn') !== null;
+                            
+                            if (wasExpanded) {
+                                // Já estava expandido: mantém tudo visível + botão "Ocultar respostas"
+                                let hideBtn = repliesContainer.querySelector('.hide-replies-btn');
+                                if (!hideBtn) {
+                                    hideBtn = document.createElement('button');
+                                    hideBtn.className = 'load-replies-btn hide-replies-btn';
+                                    hideBtn.setAttribute('data-comment-id', actualParentId);
+                                    hideBtn.setAttribute('onclick', 'hideReplies(this)');
+                                    hideBtn.textContent = 'Ocultar respostas';
+                                    repliesContainer.appendChild(hideBtn);
+                                }
+                                hideBtn.style.display = 'block';
+                                
+                                // Remove botão "Ver X respostas" se existir
+                                const showBtn = repliesContainer.querySelector('.load-replies-btn:not(.hide-replies-btn)');
+                                if (showBtn) showBtn.remove();
+                            } else {
+                                // Não estava expandido: mostra SÓ a nova resposta + botão "Ver X respostas"
+                                // Esconde outras respostas que possam ter vindo no HTML
+                                const otherReplies = repliesContainer.querySelectorAll('.comment-card.reply-card');
+                                otherReplies.forEach(reply => {
+                                    if (!reply.dataset.replyId || reply.dataset.replyId !== data.reply_id.toString()) {
+                                        reply.style.display = 'none';
+                                    }
+                                });
+                                
+                                // Remove botão "Ocultar respostas" se existir (não faz sentido sem estar expandido)
+                                const hideBtn = repliesContainer.querySelector('.hide-replies-btn');
+                                if (hideBtn) hideBtn.remove();
+                                
+                                // Cria/atualiza botão "Ver X respostas"
+                                let showBtn = repliesContainer.querySelector('.load-replies-btn:not(.hide-replies-btn)');
+                                if (!showBtn) {
+                                    showBtn = document.createElement('button');
+                                    showBtn.className = 'load-replies-btn';
+                                    showBtn.setAttribute('data-comment-id', actualParentId);
+                                    showBtn.setAttribute('data-page', '1');
+                                    showBtn.setAttribute('onclick', 'loadReplies(this)');
+                                    repliesContainer.appendChild(showBtn);
+                                }
+                                showBtn.textContent = `Ver ${data.replies_count} respostas`;
+                                showBtn.style.display = 'block';
+                            }
+                            
+                            // Re-anexa event listeners para os novos formulários de resposta
+                            attachReplyFormHandlers();
+                        }
+
+                        // Atualiza contadores
+                        const badge = document.querySelector('.comments-count-badge');
+                        if (badge) badge.textContent = data.comments_count;
+                        document.querySelectorAll('.comments-count').forEach(el => {
+                            el.textContent = data.comments_count;
+                        });
+                        // Atualiza contador de respostas do comentário pai
+                        if (data.parent_comment_id && data.replies_count !== undefined) {
+                            const parentCommentCard = document.querySelector(`.comment-card[data-comment-id="${data.parent_comment_id}"]`);
+                            if (parentCommentCard) {
+                                const repliesCountEl = parentCommentCard.querySelector('.replies-count');
+                                if (repliesCountEl) repliesCountEl.textContent = data.replies_count;
+                            }
+                        }
+            } else {
+                alert(data.error || 'Erro ao enviar resposta');
+            }
+        })
+        .catch(e => {
+            console.error('Erro:', e);
+            alert('Erro ao enviar resposta');
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            cancelBtn.disabled = false;
+            submitBtn.textContent = 'Responder';
+        });
+    }
+    
+    // Enter para enviar resposta (Shift+Enter = nova linha)
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            const textarea = e.target.closest('.reply-textarea');
+            if (textarea) {
+                const form = textarea.closest('.reply-form');
+                if (form) {
+                    e.preventDefault();
+                    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
+            }
+        }
+    });
+    
+    // Deletar comentário
+    let pendingDeleteCommentId = null;
+    let pendingDeleteCommentButton = null;
+
+    function handleDeleteComment(button) {
+        pendingDeleteCommentId = button.getAttribute('data-comment-id');
+        pendingDeleteCommentButton = button;
+        document.querySelectorAll('.comment-menu-dropdown.show').forEach(m => m.classList.remove('show'));
+        document.getElementById('delete-modal').style.display = 'flex';
+        // Update modal text for comment
+        document.querySelector('.delete-modal h3').textContent = 'Deletar comentário?';
+        document.querySelector('.delete-modal p').textContent = 'Essa ação é permanente e não pode ser desfeita.';
+    }
+
+    // Override confirm for comment deletion
+    const originalConfirmHandler = document.getElementById('delete-confirm').onclick;
+    document.getElementById('delete-confirm').addEventListener('click', function () {
+        if (pendingDeleteCommentId) {
+            const commentId = pendingDeleteCommentId;
+            const button = pendingDeleteCommentButton;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            closeDeleteModal();
+
+            fetch(`/comment/${commentId}/delete/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const commentCard = button.closest('.comment-card');
+                    commentCard.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    commentCard.style.opacity = '0';
+                    commentCard.style.transform = 'translateX(20px)';
+                    setTimeout(() => {
+                        commentCard.remove();
+                        // Remove também o formulário de resposta e container de respostas associados
+                        const replyFormWrapper = document.getElementById(`reply-form-${commentId}`);
+                        if (replyFormWrapper) replyFormWrapper.remove();
+                        const repliesContainer = document.getElementById(`replies-${commentId}`);
+                        if (repliesContainer) repliesContainer.remove();
+                        // Update comments count badge
+                        const badge = document.querySelector('.comments-count-badge');
+                        if (badge) badge.textContent = data.comments_count;
+                        // Update post stats
+                        const stats = document.querySelector('.post-detail-stats strong');
+                        if (stats) stats.textContent = data.comments_count;
+                        // Atualiza contador no botão de comentário (feed e post_detail)
+                        document.querySelectorAll('.comments-count').forEach(el => {
+                            el.textContent = data.comments_count;
+                        });
+                        // Se era uma resposta, atualiza o contador de respostas do pai
+                        if (data.parent_comment_id && data.replies_count !== undefined) {
+                            const parentCommentCard = document.querySelector(`.comment-card[data-comment-id="${data.parent_comment_id}"]`);
+                            if (parentCommentCard) {
+                                const repliesCountEl = parentCommentCard.querySelector('.replies-count');
+                                if (repliesCountEl) repliesCountEl.textContent = data.replies_count;
+                                // Se não há mais respostas, remove o botão "Ver respostas" se existir
+                                if (data.replies_count === 0) {
+                                    const repliesContainer = document.getElementById(`replies-${data.parent_comment_id}`);
+                                    if (repliesContainer) {
+                                        const loadBtn = repliesContainer.querySelector('.load-replies-btn');
+                                        if (loadBtn) loadBtn.remove();
+                                    }
+                                }
+                            }
+                        }
+                        // Show empty state if no comments left
+                        const commentsSection = document.querySelector('.comments-section');
+                        if (commentsSection && commentsSection.querySelectorAll('.comment-card').length === 0) {
+                            commentsSection.innerHTML = `
+                                <h3 class="comments-title">Comentários <span class="comments-count-badge">0</span></h3>
+                                <div class="comments-empty">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                    </svg>
+                                    <p>Nenhum comentário ainda. Seja o primeiro!</p>
+                                </div>
+                            `;
+                        }
+                    }, 350);
+                }
+            })
+            .catch(e => console.error('Erro:', e));
+        }
+    });
+
+    // Restore modal text for post deletion
+    document.querySelectorAll('.delete-post-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelector('.delete-modal h3').textContent = 'Deletar post?';
+            document.querySelector('.delete-modal p').textContent = 'Essa ação é permanente e não pode ser desfeita.';
+        });
+    });
+
+    // ========================= NOVAS FUNÇÕES PARA COMENTÁRIOS =========================
+
+    // Carregar respostas de um comentário (AJAX)
+    function loadReplies(button) {
+        const commentId = button.getAttribute('data-comment-id');
+        const page = parseInt(button.getAttribute('data-page')) || 1;
+        const repliesContainer = document.getElementById(`replies-${commentId}`);
+        
+        if (!repliesContainer) return;
+        
+        // Mostra loading
+        button.textContent = 'Carregando...';
+        button.disabled = true;
+        
+        fetch(`/comment/${commentId}/replies/?page=${page}`, {
+            method: 'GET',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(data => {
+                    if (data.success) {
+                        // Remove o botão "Ver X respostas"
+                        button.remove();
+
+                        // Limpa respostas existentes (evita duplicação/ordem errada ao expandir após criar nova)
+                        const existingReplies = repliesContainer.querySelectorAll('.comment-card.reply-card');
+                        existingReplies.forEach(el => el.remove());
+
+                        // Insere as respostas
+                        const temp = document.createElement('div');
+                        data.replies.forEach(reply => {
+                            temp.innerHTML = reply.html;
+                            const replyId = reply.id;
+                            
+                            // Deduplicação: verifica se a resposta já existe pelo ID
+                            const existingReply = repliesContainer.querySelector(`[data-reply-id="${replyId}"]`);
+                            if (existingReply) return; // Pula se já existe
+                            
+                            // Insere TODOS os elementos (comment-card, reply-form-wrapper, replies-container)
+                            while (temp.firstElementChild) {
+                                repliesContainer.appendChild(temp.firstElementChild);
+                            }
+                        });
+
+                        // Se há próxima página, adiciona botão "Ver mais"
+                        if (data.has_next) {
+                            const loadMoreBtn = document.createElement('button');
+                            loadMoreBtn.className = 'load-replies-btn';
+                            loadMoreBtn.setAttribute('data-comment-id', commentId);
+                            loadMoreBtn.setAttribute('data-page', data.next_page);
+                            loadMoreBtn.setAttribute('onclick', 'loadReplies(this)');
+                            loadMoreBtn.textContent = `Ver mais respostas (${data.total_replies} total)`;
+                            repliesContainer.appendChild(loadMoreBtn);
+                        } else {
+                            // Botão "Ocultar respostas"
+                            const hideBtn = document.createElement('button');
+                            hideBtn.className = 'load-replies-btn hide-replies-btn';
+                            hideBtn.setAttribute('data-comment-id', commentId);
+                            hideBtn.setAttribute('onclick', 'hideReplies(this)');
+                            hideBtn.textContent = 'Ocultar respostas';
+                            repliesContainer.appendChild(hideBtn);
+                        }
+
+                        // Re-anexa event listeners para os novos formulários de resposta
+                        attachReplyFormHandlers();
+                    } else {
+                        alert(data.error || 'Erro ao carregar respostas');
+                    }
+                })
+        .catch(e => {
+            console.error('Erro:', e);
+            alert('Erro ao carregar respostas');
+        })
+        .finally(() => {
+            button.disabled = false;
+        });
+    }
+    
+    // Ocultar respostas
+    function hideReplies(button) {
+        const commentId = button.getAttribute('data-comment-id');
+        const repliesContainer = document.getElementById(`replies-${commentId}`);
+        const parentComment = document.querySelector(`.comment-card[data-comment-id="${commentId}"]`);
+        
+        if (!repliesContainer || !parentComment) return;
+        
+        // Remove todas as respostas (mantém apenas o botão original)
+        const replies = repliesContainer.querySelectorAll('.comment-card');
+        replies.forEach(el => el.remove());
+        
+        // Remove botões de "Ver mais" e "Ocultar"
+        const extraBtns = repliesContainer.querySelectorAll('.load-replies-btn');
+        extraBtns.forEach(el => el.remove());
+        
+        // Recria o botão "Ver X respostas"
+        const totalReplies = parentComment.querySelector('.replies-count').textContent;
+        const showBtn = document.createElement('button');
+        showBtn.className = 'load-replies-btn';
+        showBtn.setAttribute('data-comment-id', commentId);
+        showBtn.setAttribute('data-page', '1');
+        showBtn.setAttribute('onclick', 'loadReplies(this)');
+        showBtn.textContent = `Ver ${totalReplies} respostas`;
+        repliesContainer.appendChild(showBtn);
+    }
+    
+    // Carregar mais comentários principais
+    function loadMoreComments(button) {
+        const page = button.getAttribute('data-page');
+        const commentsList = document.getElementById('comments-list');
+        
+        button.textContent = 'Carregando...';
+        button.disabled = true;
+        
+        fetch(`?page=${page}`, {
+            method: 'GET',
+            headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.text())
+        .then(html => {
+            // Extrai apenas os novos comentários do HTML retornado
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newComments = doc.querySelectorAll('#comments-list .comment-card');
+            const newLoadMoreBtn = doc.querySelector('.load-more-comments-btn');
+            
+            newComments.forEach(comment => {
+                commentsList.appendChild(comment);
+            });
+            
+            // Atualiza ou remove o botão
+            if (newLoadMoreBtn) {
+                button.setAttribute('data-page', newLoadMoreBtn.getAttribute('data-page'));
+                button.textContent = 'Carregar mais comentários';
+                button.disabled = false;
+            } else {
+                button.remove();
+            }
+        })
+        .catch(e => {
+            console.error('Erro:', e);
+            alert('Erro ao carregar mais comentários');
+            button.textContent = 'Carregar mais comentários';
+            button.disabled = false;
+        });
+    }
+    
+    // Helper para pegar CSRF token
+    function getCsrfToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+    }
+    
+    // Re-anexar handlers aos formulários de resposta (para respostas carregadas via AJAX)
+    function attachReplyFormHandlers() {
+        document.querySelectorAll('.reply-form').forEach(form => {
+            // Usa propriedade no form para evitar duplicação de listeners
+            if (form._replyHandlerAttached) return;
+            
+            const handler = function(e) {
+                handleReplySubmit(this, e);
+            };
+            form._replyHandler = handler;
+            form._replyHandlerAttached = true;
+            form.addEventListener('submit', handler);
+        });
+    }
+    
+    // Modificar handleReplySubmit para incluir reply_to_id
+    const originalHandleReplySubmit = handleReplySubmit;
+    handleReplySubmit = function(form, event) {
+        // Se o botão responder foi clicado em uma resposta (level=1), 
+        // preenche o reply_to_id com o autor do comentário pai
+        const replyBtn = document.querySelector(`.reply-btn.active`);
+        if (replyBtn) {
+            const parentCommentId = replyBtn.getAttribute('data-comment-id');
+            const parentCommentCard = document.querySelector(`.comment-card[data-comment-id="${parentCommentId}"]`);
+            if (parentCommentCard) {
+                const parentLevel = parentCommentCard.getAttribute('data-level');
+                if (parentLevel === '1') {
+                    // É uma resposta a uma resposta - pegar o autor do avô
+                    const parentAuthor = parentCommentCard.querySelector('.comment-author');
+                    if (parentAuthor) {
+                        // O reply_to será preenchido automaticamente pelo backend baseado no parent_comment
+                        // Mas podemos adicionar um hidden input se necessário
+                        const hiddenInput = form.querySelector('input[name="reply_to_id"]');
+                        if (hiddenInput && parentCommentCard.querySelector('.reply-to-mention a')) {
+                            // Extrai username do @menção se houver
+                            const mentionLink = parentCommentCard.querySelector('.reply-to-mention a');
+                            // O backend já trata isso via parent_comment.author
+                        }
+                    }
+                }
+            }
+        }
+        return originalHandleReplySubmit(form, event);
+    };
+
+    // Inicializar: anexar handlers aos formulários existentes
+    attachReplyFormHandlers();
+</script>
+
+{% endblock %}

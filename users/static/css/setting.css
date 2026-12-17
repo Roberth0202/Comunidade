@@ -1,0 +1,913 @@
+/* ============================================
+   Settings Page - Dark Premium Design
+   ============================================ */
+
+.config-perfil {
+    display: flex;
+    width: calc(100% - 350px);
+    margin-left: 350px;
+    min-height: 100vh;
+    padding: 20px 20px;
+    box-sizing: border-box;
+}
+
+.config-perfil-container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(15, 10, 30, 0.7);
+    border: 1px solid rgba(120, 60, 220, 0.25);
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-sizing: border-box;
+    backdrop-filter: blur(12px);
+    box-shadow:
+        0 0 40px rgba(120, 60, 220, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    height: fit-content;
+}
+
+/* Header */
+.config-perfil-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+}
+
+.config-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(120, 60, 220, 0.2);
+    border: 1px solid rgba(120, 60, 220, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(160, 120, 255, 0.9);
+}
+
+.config-perfil-header h2 {
+    color: #f0edf5;
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+/* Profile Photo Section */
+.config-foto-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(120, 60, 220, 0.12);
+}
+
+.config-foto-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(120, 60, 220, 0.5);
+    flex-shrink: 0;
+}
+
+.config-foto-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.config-foto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.config-foto-title {
+    color: #e8e4f0;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.config-foto-desc {
+    color: rgba(180, 170, 200, 0.6);
+    font-size: 0.8rem;
+}
+
+.config-foto-btn {
+    background: rgba(120, 60, 220, 0.85);
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+
+.config-foto-btn:hover {
+    background: rgba(140, 80, 240, 0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(120, 60, 220, 0.35);
+}
+
+/* Form Fields */
+.config-perfil-body-item {
+    margin-bottom: 20px;
+}
+
+.config-perfil-body-item label {
+    display: block;
+    color: rgba(200, 190, 220, 0.85);
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+}
+
+.config-perfil-body-item input,
+.config-perfil-body-item textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(20, 14, 40, 0.7);
+    border: 1px solid rgba(120, 60, 220, 0.2);
+    border-radius: 12px;
+    color: #e0dce8;
+    font-size: 0.92rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+.config-perfil-body-item input::placeholder,
+.config-perfil-body-item textarea::placeholder {
+    color: rgba(160, 150, 180, 0.4);
+}
+
+.config-perfil-body-item input:focus,
+.config-perfil-body-item textarea:focus {
+    border-color: rgba(120, 60, 220, 0.55);
+    box-shadow: 0 0 0 3px rgba(120, 60, 220, 0.1);
+    background: rgba(25, 18, 50, 0.8);
+}
+
+.config-perfil-body-item textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Submit Button */
+.config-perfil-actions {
+    margin-top: 28px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.config-btn-salvar {
+    background: linear-gradient(135deg, rgba(120, 60, 220, 0.9), rgba(160, 90, 255, 0.9));
+    color: #fff;
+    border: none;
+    padding: 13px 32px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+}
+
+.config-btn-salvar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(120, 60, 220, 0.4);
+    background: linear-gradient(135deg, rgba(130, 70, 230, 1), rgba(170, 100, 255, 1));
+}
+
+.config-btn-salvar:active {
+    transform: translateY(0);
+}
+
+/* ============================================
+   Validation Error State
+   ============================================ */
+.config-perfil-body-item.has-error label {
+    color: #f4212e; /* Red Twitter-like */
+}
+
+.config-perfil-body-item.has-error input {
+    border-color: #f4212e;
+}
+
+.config-perfil-body-item.has-error input:focus {
+    box-shadow: 0 0 0 3px rgba(244, 33, 46, 0.15);
+}
+
+.error-msg {
+    display: none;
+    color: #f4212e;
+    font-size: 0.82rem;
+    margin-top: 6px;
+    letter-spacing: 0.02em;
+}
+
+.config-perfil-body-item.has-error .error-msg {
+    display: block;
+}
+
+/* ============================================
+   Tab Navigation
+   ============================================ */
+.config-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+    background: rgba(10, 6, 25, 0.5);
+    border-radius: 14px;
+    padding: 5px;
+    border: 1px solid rgba(120, 60, 220, 0.15);
+}
+
+.config-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(180, 170, 210, 0.55);
+    font-size: 0.88rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.01em;
+}
+
+.config-tab:hover {
+    color: rgba(200, 185, 230, 0.85);
+    background: rgba(120, 60, 220, 0.08);
+}
+
+.config-tab.active {
+    background: rgba(120, 60, 220, 0.25);
+    color: rgba(210, 190, 255, 0.95);
+    border: 1px solid rgba(120, 60, 220, 0.3);
+    box-shadow: 0 2px 12px rgba(120, 60, 220, 0.15);
+}
+
+/* Tab Content */
+.config-tab-content {
+    display: none;
+    animation: fadeInTab 0.3s ease;
+}
+
+.config-tab-content.active {
+    display: block;
+}
+
+@keyframes fadeInTab {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   Security Tab
+   ============================================ */
+.config-seguranca-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    background: rgba(120, 60, 220, 0.07);
+    border: 1px solid rgba(120, 60, 220, 0.2);
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.config-seguranca-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(120, 60, 220, 0.15);
+    border: 1px solid rgba(120, 60, 220, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.config-seguranca-info h3 {
+    color: #e8e4f0;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.config-seguranca-info p {
+    color: rgba(180, 170, 210, 0.7);
+    font-size: 0.875rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.config-seguranca-info strong {
+    color: rgba(200, 185, 255, 0.9);
+}
+
+.config-seguranca-aviso {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(120, 60, 220, 0.05);
+    border: 1px solid rgba(120, 60, 220, 0.12);
+    border-radius: 10px;
+    color: rgba(170, 155, 210, 0.7);
+    font-size: 0.82rem;
+    margin-bottom: 28px;
+}
+
+.config-seguranca-aviso strong {
+    color: rgba(190, 170, 240, 0.9);
+}
+
+/* Reset Button */
+.config-btn-reset {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(120, 60, 220, 0.9), rgba(160, 90, 255, 0.9));
+    color: #fff;
+    border: none;
+    padding: 13px 32px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+}
+
+.config-btn-reset:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(120, 60, 220, 0.4);
+    background: linear-gradient(135deg, rgba(130, 70, 230, 1), rgba(170, 100, 255, 1));
+}
+
+.config-btn-reset:active {
+    transform: translateY(0);
+}
+
+.config-btn-reset:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.spin {
+    animation: spin 0.8s linear infinite;
+}
+
+/* ============================================
+   Email — Display Row (botão inline "Alterar")
+   ============================================ */
+.email-display-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: rgba(20, 14, 40, 0.7);
+    border: 1px solid rgba(120, 60, 220, 0.2);
+    border-radius: 12px;
+    gap: 12px;
+}
+
+.email-display-value {
+    color: #e0dce8;
+    font-size: 0.92rem;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.email-alterar-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(120, 60, 220, 0.15);
+    color: rgba(190, 165, 255, 0.9);
+    border: 1px solid rgba(120, 60, 220, 0.3);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+}
+
+.email-alterar-btn:hover {
+    background: rgba(120, 60, 220, 0.3);
+    color: #fff;
+    border-color: rgba(150, 90, 255, 0.5);
+    transform: translateY(-1px);
+}
+
+/* ============================================
+   Modal: Alterar E-mail
+   ============================================ */
+.email-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(4, 2, 12, 0.75);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    padding: 20px;
+}
+
+.email-modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.email-modal-box {
+    position: relative;
+    background: rgba(13, 8, 30, 0.97);
+    border: 1px solid rgba(120, 60, 220, 0.35);
+    border-radius: 20px;
+    padding: 36px 32px 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow:
+        0 0 60px rgba(120, 60, 220, 0.2),
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    transform: translateY(12px) scale(0.97);
+    transition: transform 0.25s ease;
+}
+
+.email-modal-overlay.active .email-modal-box {
+    transform: translateY(0) scale(1);
+}
+
+.email-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    background: none;
+    border: none;
+    color: rgba(180, 165, 210, 0.5);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 2px 6px;
+}
+
+.email-modal-close:hover {
+    color: rgba(220, 200, 255, 0.9);
+}
+
+.email-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.email-modal-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(120, 60, 220, 0.15);
+    border: 1px solid rgba(120, 60, 220, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.email-modal-header h3 {
+    color: #f0edf5;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.email-modal-desc {
+    color: rgba(175, 165, 205, 0.7);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin: 0 0 22px;
+}
+
+.email-modal-field {
+    margin-bottom: 24px;
+}
+
+.email-modal-field label {
+    display: block;
+    color: rgba(200, 190, 220, 0.85);
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+}
+
+.email-modal-field input {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(20, 14, 40, 0.8);
+    border: 1px solid rgba(120, 60, 220, 0.2);
+    border-radius: 12px;
+    color: #e0dce8;
+    font-size: 0.92rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+.email-modal-field input:focus {
+    border-color: rgba(120, 60, 220, 0.55);
+    box-shadow: 0 0 0 3px rgba(120, 60, 220, 0.12);
+    background: rgba(25, 18, 50, 0.9);
+}
+
+.email-modal-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.email-modal-input-wrap input {
+    padding-right: 48px;
+}
+
+.toggle-senha {
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    color: rgba(160, 145, 200, 0.5);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.toggle-senha:hover {
+    color: rgba(200, 185, 240, 0.85);
+}
+
+.email-modal-error {
+    display: block;
+    color: #f4212e;
+    font-size: 0.82rem;
+    margin-top: 7px;
+    min-height: 18px;
+    letter-spacing: 0.01em;
+}
+
+.email-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.email-modal-btn-cancel {
+    background: rgba(120, 60, 220, 0.08);
+    color: rgba(180, 165, 215, 0.75);
+    border: 1px solid rgba(120, 60, 220, 0.18);
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.email-modal-btn-cancel:hover {
+    background: rgba(120, 60, 220, 0.15);
+    color: #e0dce8;
+}
+
+.email-modal-btn-confirm {
+    background: linear-gradient(135deg, rgba(120, 60, 220, 0.9), rgba(160, 90, 255, 0.9));
+    color: #fff;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.02em;
+}
+
+.email-modal-btn-confirm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgba(120, 60, 220, 0.4);
+    background: linear-gradient(135deg, rgba(130, 70, 230, 1), rgba(170, 100, 255, 1));
+}
+
+.email-modal-btn-confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ============================================
+   Privacy Section
+   ============================================ */
+.config-privacy-section {
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(120, 60, 220, 0.15);
+}
+
+.privacy-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.privacy-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(120, 60, 220, 0.15);
+    border: 1px solid rgba(120, 60, 220, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(160, 120, 255, 0.9);
+    flex-shrink: 0;
+}
+
+.privacy-header-text h3 {
+    color: #f0edf5;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 3px;
+    letter-spacing: -0.02em;
+}
+
+.privacy-header-text p {
+    color: rgba(180, 170, 210, 0.6);
+    font-size: 0.82rem;
+    margin: 0;
+}
+
+/* Toggle Card */
+.privacy-toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 22px;
+    background: rgba(120, 60, 220, 0.07);
+    border: 1px solid rgba(120, 60, 220, 0.2);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+}
+
+.privacy-toggle-card:hover {
+    background: rgba(120, 60, 220, 0.1);
+    border-color: rgba(120, 60, 220, 0.3);
+}
+
+.privacy-toggle-card.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.privacy-toggle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.privacy-toggle-label {
+    color: #e8e4f0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.privacy-toggle-desc {
+    color: rgba(180, 170, 210, 0.65);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+/* Custom Toggle Switch */
+.privacy-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.privacy-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.privacy-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(50, 40, 70, 0.8);
+    border: 1px solid rgba(120, 60, 220, 0.25);
+    border-radius: 28px;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.privacy-slider::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: rgba(180, 170, 210, 0.7);
+    border-radius: 50%;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.privacy-switch input:checked + .privacy-slider {
+    background: rgba(120, 60, 220, 0.6);
+    border-color: rgba(160, 100, 255, 0.5);
+}
+
+.privacy-switch input:checked + .privacy-slider::before {
+    transform: translateX(24px);
+    background: rgba(200, 170, 255, 0.95);
+    box-shadow: 0 2px 10px rgba(120, 60, 220, 0.5);
+}
+
+.privacy-switch input:focus-visible + .privacy-slider {
+    outline: 2px solid rgba(120, 60, 220, 0.6);
+    outline-offset: 2px;
+}
+
+/* Status Indicator */
+.privacy-status {
+    margin-bottom: 20px;
+}
+
+.privacy-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(10, 6, 25, 0.4);
+    border-radius: 10px;
+    border: 1px solid rgba(120, 60, 220, 0.1);
+    transition: all 0.3s ease;
+}
+
+.privacy-status-indicator span {
+    color: rgba(170, 155, 210, 0.6);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.privacy-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(100, 90, 130, 0.5);
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.privacy-status-indicator.active .privacy-status-dot {
+    background: rgba(120, 220, 120, 0.85);
+    box-shadow: 0 0 8px rgba(120, 220, 120, 0.4);
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+.privacy-status-indicator.active span {
+    color: rgba(200, 190, 230, 0.85);
+}
+
+@keyframes statusPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(120, 220, 120, 0.3); }
+    50%      { box-shadow: 0 0 12px rgba(120, 220, 120, 0.6); }
+}
+
+/* Detail Items */
+.privacy-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 20px;
+    background: rgba(10, 6, 25, 0.35);
+    border-radius: 14px;
+    border: 1px solid rgba(120, 60, 220, 0.1);
+    overflow: hidden;
+}
+
+.privacy-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    transition: background 0.2s ease;
+}
+
+.privacy-detail-item:hover {
+    background: rgba(120, 60, 220, 0.06);
+}
+
+.privacy-detail-item + .privacy-detail-item {
+    border-top: 1px solid rgba(120, 60, 220, 0.08);
+}
+
+.privacy-detail-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(120, 60, 220, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(160, 120, 255, 0.75);
+    flex-shrink: 0;
+}
+
+.privacy-detail-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.privacy-detail-text strong {
+    color: rgba(220, 210, 240, 0.85);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.privacy-detail-text span {
+    color: rgba(170, 160, 200, 0.55);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+/* Warning */
+.privacy-warning {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(120, 60, 220, 0.05);
+    border: 1px solid rgba(120, 60, 220, 0.12);
+    border-radius: 10px;
+    color: rgba(170, 155, 210, 0.65);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.privacy-warning svg {
+    flex-shrink: 0;
+    color: rgba(160, 120, 255, 0.6);
+}
+
+.privacy-warning strong {
+    color: rgba(190, 170, 240, 0.85);
+}

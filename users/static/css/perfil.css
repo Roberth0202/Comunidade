@@ -3,7 +3,7 @@
     flex-direction: column;
     justify-content: center;
     width: 52.4%;
-    margin-left: 350px;
+    margin-left: 340px;
     box-sizing: border-box;
 }
 
@@ -16,8 +16,8 @@
     flex-direction: column;
     border: 1px solid rgba(150, 70, 255, 0.2);
     box-shadow: 0px 0px 30px 0px rgba(150, 70, 255, 0.2);
-    width: 89.3%;
-    height: 550px;
+    width: 90%;
+    height: 530px;
     backdrop-filter: blur(100px);
 }
 
@@ -92,7 +92,7 @@
     justify-content: center;
     border-radius: 10px;
     margin-top: 14rem;
-    margin-left: 35.3rem;
+    margin-left: 32rem;
     width: 7rem;
     height: 3rem;
 }
@@ -106,8 +106,8 @@
     border: none;
     font-size: 15px;
     font-weight: 600;
-    width: 7rem;
-    height: 3rem;
+    width: 6rem;
+    height: 2.5rem;
     border-radius: 10px;
     text-decoration: none;
     cursor: pointer;
@@ -120,10 +120,10 @@
     color: #fff;
     background: linear-gradient(50deg, rgba(138, 48, 255, 0.521), rgba(150, 70, 255, 1));
     border: none;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
-    width: 7rem;
-    height: 3rem;
+    width: 6rem;
+    height: 2.5rem;
     border-radius: 10px;
     text-decoration: none;
     cursor: pointer;
@@ -136,60 +136,78 @@
 .btn-seguindo:hover{
     background: rgb(233, 0, 0, 0.4);
     color: rgb(224, 0, 0);
-    width: 9rem;
+    width: 6rem;
 }
 
-.btn-seguindo:hover::before{
-    content: attr(data-text-hover);
+.display-name-perfil {
+    display: flex;
+    margin-left: 27px;
+    margin-top: 8px;
+}
+.display-name-perfil p {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 0px; 
 }
 
 .username-perfil{
     display: flex;
     margin-left: 27px;
-    font-size: 18px;
+    margin-top: 0px;
 }
 .username-perfil p{
-    color: #fff;
-    font-size: 28px;
+    color: #888888;
+    font-size: 16px;
 }
 
 .bio{
     position: relative;
     margin-left: 27px;
-    margin-top: 5px;
-    font-size: 20px ;
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.5;
     width: 90%;
-    height: 23%;
 }
 
 .bio p{
     color: #fff;
     overflow-wrap: break-word;
 }
+
 .data-criacao-perfil{
-    width: 15rem;
+    display: flex;
     margin-left: 27px;
-    margin-top: 5px;
+    margin-top: 16px;
 }
 .data-criacao-perfil p{
     color: #888;
-    font-weight: 600;
-    font-size: 20px;
+    font-weight: 400;
+    font-size: 15px;
 }
+
 .follows{
     display: flex;
     margin-left: 27px;
-    margin-top: 25px;
-    font-size: 20px ;
-    gap:25px;
+    margin-top: 16px;
+    font-size: 16px ;
+    gap: 24px;
 }
-.follows span{
-    font-weight: 600;
+.follows a{
+    font-weight: 400;
     color: #888888;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.follows a:hover{
+    text-decoration: underline;
+    color: #fff;
 }
 
 .follows strong{
     color: #fff;
+    font-weight: 700;
 }
 
 .profile-posts{
@@ -199,6 +217,61 @@
     margin-top: 20px;
     border-radius: 20px;
     width: 89.3%;
-    height: 400px;
-    background-color: aliceblue;
+    min-height: 280px;
+
+    overflow: hidden;
+}
+
+/* ============================================
+   Posts Empty State
+   ============================================ */
+.posts-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 32px;
+    flex: 1;
+    animation: emptyFadeIn 0.6s ease-out;
+}
+
+@keyframes emptyFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.posts-empty-illustration {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(150, 70, 255, 0.08);
+    border: 1px solid rgba(150, 70, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(150, 70, 255, 0.4);
+    margin-bottom: 24px;
+}
+
+.posts-empty-title {
+    color: #e0dce6;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+}
+
+.posts-empty-desc {
+    color: rgba(160, 150, 190, 0.55);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 320px;
 }

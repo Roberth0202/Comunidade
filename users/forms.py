@@ -44,21 +44,12 @@ class RedefinicaoSenhaForm(forms.Form):
 class EditUserForm(forms.ModelForm):
     class Meta:
         model = CustomUser
-        fields = ['capa', 'avatar', 'username', 'bio']
+        fields = ['capa', 'avatar', 'display_name', 'bio']
         widgets = {
-            'capa': forms.ClearableFileInput(attrs={'class': ' form-control-file'}),
+            'capa': forms.ClearableFileInput(attrs={'class': 'form-control-file'}),
             'avatar': forms.ClearableFileInput(attrs={'class': 'form-control-file'}),
-            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome de usuário', 'maxlength': 20}),
-            'bio': forms.Textarea( attrs={'class': 'form-control', 'maxlength': 160,'placeholder': 'Bio', }),
-        }
-        help_texts = {
-            'username': '',
-        }
-        error_messages = {
-            'username': {
-                'invalid': 'Nome de usuário inválido. Use apenas letras, números, espaços e @/./+/-/_',
-                'unique': 'Um usuário com este nome já existe.',
-            },
+            'display_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Seu Nome Real (ex: João Silva)', 'maxlength': 50}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'maxlength': 160, 'placeholder': 'Sua Bio'}),
         }
 
     def save(self, commit=True):
